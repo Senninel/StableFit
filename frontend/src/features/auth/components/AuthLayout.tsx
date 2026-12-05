@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { Logo } from '@/shared/components/Logo'
 import { ThemeToggle } from '@/shared/components/ThemeToggle'
 
 interface AuthLayoutProps {
@@ -13,9 +14,7 @@ export function AuthLayout({ title, description, children, footer }: AuthLayoutP
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="flex items-center justify-between px-4 pt-[max(env(safe-area-inset-top),0.5rem)] md:px-6">
-        <span className="font-heading text-2xl font-bold tracking-wide uppercase">
-          Stable<span className="text-primary-tint">Fit</span>
-        </span>
+        <Logo />
         <ThemeToggle />
       </header>
       <main className="flex flex-1 items-start justify-center p-4 md:items-center md:p-6">

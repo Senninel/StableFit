@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router'
 
+import { AppLayout } from './AppLayout'
 import { GuestOnly, RequireAuth } from './guards'
 
 export const router = createBrowserRouter([
@@ -24,8 +25,15 @@ export const router = createBrowserRouter([
     element: <RequireAuth />,
     children: [
       {
-        path: '/',
-        lazy: async () => ({ Component: (await import('@/features/home/pages/HomePage')).default }),
+        element: <AppLayout />,
+        children: [
+          {
+            path: '/',
+            lazy: async () => ({
+              Component: (await import('@/features/home/pages/HomePage')).default,
+            }),
+          },
+        ],
       },
     ],
   },

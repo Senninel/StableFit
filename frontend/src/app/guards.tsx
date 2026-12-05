@@ -8,18 +8,29 @@ import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { isLoggedOutState } from '@/shared/hooks/useLogout'
 import { Skeleton } from '@/shared/ui/skeleton'
 
+/** Shaped like AppLayout + a page header, so the shell doesn't jump when the session resolves. */
 function PageSkeleton() {
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-6" aria-busy="true">
+    <div className="flex min-h-dvh flex-col" aria-busy="true">
       <span className="sr-only">Se incarca...</span>
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-9 w-48" />
-          <Skeleton className="h-5 w-72 max-w-full" />
+      <div className="border-b border-border">
+        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-4 md:h-16 md:px-6">
+          <Skeleton className="h-7 w-32" />
+          <div className="flex gap-2">
+            <Skeleton className="size-11 rounded-lg" />
+            <Skeleton className="h-11 w-11 rounded-lg sm:w-28" />
+          </div>
         </div>
-        <Skeleton className="size-11 rounded-lg" />
       </div>
-      <Skeleton className="h-32 w-full rounded-xl" />
+      <div className="mx-auto flex w-full max-w-5xl flex-col p-4 md:p-6">
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+          <div className="flex flex-col gap-2">
+            <Skeleton className="h-9 w-48" />
+            <Skeleton className="h-5 w-72 max-w-full" />
+          </div>
+          <Skeleton className="h-32 w-full rounded-xl" />
+        </div>
+      </div>
     </div>
   )
 }

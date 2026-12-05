@@ -1,22 +1,16 @@
-import { LogOutIcon } from 'lucide-react'
-
 import { PageHeader } from '@/shared/components/PageHeader'
-import { ThemeToggle } from '@/shared/components/ThemeToggle'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
-import { useLogout } from '@/shared/hooks/useLogout'
-import { Button } from '@/shared/ui/button'
 
-// Placeholder until the real dashboard is migrated from Blazor. The route guard guarantees `me`.
+// Placeholder until the real dashboard is migrated from Blazor. The route guard guarantees `me`;
+// header, theme toggle and logout live in AppLayout.
 export default function HomePage() {
   const { data: user } = useCurrentUser()
-  const { logout, isPending } = useLogout()
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-6 p-4 md:p-6">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <PageHeader
         title={user ? `Salut, ${user.username}` : 'Salut'}
         description="Aici va fi panoul tau: antrenamente, nutritie si parteneri."
-        actions={<ThemeToggle />}
       />
 
       <section
@@ -33,13 +27,6 @@ export default function HomePage() {
           <dd className="font-medium break-all">{user?.email}</dd>
         </dl>
       </section>
-
-      <div>
-        <Button type="button" variant="outline" onClick={() => void logout()} aria-busy={isPending}>
-          <LogOutIcon aria-hidden="true" />
-          {isPending ? 'Se deconecteaza...' : 'Iesi din cont'}
-        </Button>
-      </div>
     </div>
   )
 }

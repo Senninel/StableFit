@@ -124,9 +124,32 @@ test('register success lands on home; logout returns to login', async ({ page })
   await checkLayout(page)
   await shot(page, 'home-1-after-register')
 
-  await page.getByRole('button', { name: 'Iesi din cont' }).click()
+  // Logo in the app header goes home.
+  await page.getByRole('link', { name: 'StableFit, pagina principala' }).click()
+  await expect(page).toHaveURL(/\/$/)
+
+  // Logout lives in the account menu now.
+  await page.getByRole('button', { name: `Meniul contului, ${name}` }).click()
+  await expect(page.getByRole('menuitem', { name: 'Iesi din cont' })).toBeVisible()
+  // Wait for the open animation (fade + zoom) to finish before the screenshot.
+  await expect(page.getByRole('menu')).toHaveCSS('opacity', '1')
+  await expect(page.getByRole('menu')).toHaveCSS('transform', 'none')
+  await checkLayout(page)
+  await shot(page, 'home-5-user-menu')
+  await page.getByRole('menuitem', { name: 'Iesi din cont' }).click()
   await expect(page).toHaveURL(/\/login$/)
+  await expect(page.getByText('Te-ai deconectat.')).toBeVisible()
   await page.goto('/')
+  await expect(page).toHaveURL(/\/login\?redirect=%2F$/)
+})
+
+test('logo on the auth pages links home (anonymous: back to login)', async ({ page }) => {
+  await page.goto('/register')
+  const logo = page.getByRole('link', { name: 'StableFit, pagina principala' })
+  await logo.focus()
+  await expect(logo).toBeFocused()
+  await shot(page, 'register-4-logo-focus')
+  await logo.click()
   await expect(page).toHaveURL(/\/login\?redirect=%2F$/)
 })
 
