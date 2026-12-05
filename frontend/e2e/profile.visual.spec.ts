@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Locator, type Page, test } from '@playwright/test'
 
 import {
   allowConsoleError,
@@ -12,6 +12,19 @@ import {
 } from './helpers.ts'
 
 installConsoleGuard()
+
+/** The element sits fully between the sticky header and the sticky save bar / tab bar. */
+async function expectClearOfBars(page: Page, target: Locator) {
+  await expect(async () => {
+    const box = await target.boundingBox()
+    const header = await page.locator('header').first().boundingBox()
+    const save = await page.getByRole('button', { name: 'Salveaza profilul' }).boundingBox()
+    expect(box && header && save).toBeTruthy()
+    if (!box || !header || !save) return
+    expect(box.y).toBeGreaterThanOrEqual(header.y + header.height)
+    expect(box.y + box.height).toBeLessThanOrEqual(save.y)
+  }).toPass({ timeout: 3000 })
+}
 
 async function getMyProfile(page: Page) {
   const res = await page.request.get(`${API}/api/user-profiles/me`)
@@ -213,8 +226,14 @@ test('profile: loads saved data, validates, saves, clears the gym with undo', as
   await page.getByRole('button', { name: 'Salveaza profilul' }).click()
   await expect(page.getByText('Corecteaza campurile de mai jos:')).toBeVisible()
   await expect(page.getByLabel('Varsta (ani)')).toBeFocused()
+  await expectClearOfBars(page, page.getByLabel('Varsta (ani)'))
   await checkLayout(page)
-  await shot(page, 'profile-3-errors')
+  await shot(page, 'profile-3-errors', { fullPage: false })
+
+  // A summary link focuses its field, also clear of the bars.
+  await page.getByRole('link', { name: 'Introdu o greutate intre 20 si 500 kg.' }).click()
+  await expect(page.getByLabel('Greutate (kg)')).toBeFocused()
+  await expectClearOfBars(page, page.getByLabel('Greutate (kg)'))
 
   await page.getByLabel('Varsta (ani)').fill('29')
   await page.getByLabel('Greutate (kg)').fill('62')
@@ -257,4 +276,14 @@ test('profile: error state when the profile cannot load', async ({ page }) => {
   await expect(page.getByText('Nu am putut incarca profilul')).toBeVisible({ timeout: 15_000 })
   await checkLayout(page)
   await shot(page, 'profile-6-error')
+})
+
+test('login without a profile lands on onboarding', async ({ page }) => {
+  const user = await createUser(page)
+  await page.goto('/login')
+  await page.getByLabel('Email', { exact: true }).fill(user.email)
+  await page.getByLabel('Parola', { exact: true }).fill(user.password)
+  await page.getByRole('button', { name: 'Intra in cont' }).click()
+  await expect(page).toHaveURL(/\/onboarding$/)
+  await expect(page.getByText('Pas 1 din 4')).toBeVisible()
 })

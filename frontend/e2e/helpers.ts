@@ -47,12 +47,12 @@ export function installConsoleGuard() {
   })
 }
 
-export async function shot(page: Page, name: string) {
+export async function shot(page: Page, name: string, { fullPage = true } = {}) {
   const project = test.info().project.name
   // 'disabled' fast-forwards CSS transitions, so a nav colour change is never caught halfway.
   await page.screenshot({
     path: `e2e/screenshots/${project}/${name}.png`,
-    fullPage: true,
+    fullPage,
     animations: 'disabled',
   })
 }

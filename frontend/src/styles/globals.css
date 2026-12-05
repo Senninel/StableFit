@@ -101,6 +101,16 @@
   }
   html {
     @apply font-sans;
+    /* Focus and in-page links scroll fields clear of the sticky header (56px, plus room for the field label) and, on phones,
+       the tab bar (64px) plus a sticky form action bar (~70px). */
+    scroll-padding-top: calc(3.5rem + env(safe-area-inset-top) + 2.5rem);
+    scroll-padding-bottom: calc(8.5rem + env(safe-area-inset-bottom) + 1rem);
+  }
+  @media (width >= 48rem) {
+    html {
+      scroll-padding-top: 6.5rem;
+      scroll-padding-bottom: 1rem;
+    }
   }
   body {
     @apply bg-background text-foreground antialiased;
