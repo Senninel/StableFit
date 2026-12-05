@@ -6,10 +6,7 @@
  */
 
 export interface CreateUserProfileRequest {
-  /** @nullable */
-  username?: string | null;
-  /** @nullable */
-  name?: string | null;
-  /** @nullable */
-  email?: string | null;
+  username: string;
+  name: string;
+  email: string;
 }

@@ -12,8 +12,12 @@ using StableFit.Domain.Enums;
 namespace StableFit.API.Controllers;
 
 [ApiController]
+// Untyped error responses (the JWT challenge 401) have an empty body; [ApiController] would
+// otherwise document them as ProblemDetails. Typed ones keep their declared type.
+[ProducesErrorResponseType(typeof(void))]
 [Route("api/nutrition")]
 [Authorize]
+[ProducesResponseType(StatusCodes.Status401Unauthorized)] // JWT challenge: empty body
 public sealed class NutritionController : ControllerBase
 {
     private readonly ISender _sender;
@@ -25,7 +29,9 @@ public sealed class NutritionController : ControllerBase
 
     /// <summary>Searches Spoonacular for food ingredients matching the query.</summary>
     [HttpGet("search")]
-    public async Task<IActionResult> SearchFood([FromQuery] string query, CancellationToken ct)
+    [ProducesResponseType<IReadOnlyList<FoodSearchResultDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<string>(StatusCodes.Status400BadRequest)] // plain message, not ProblemDetails
+    public async Task<ActionResult<IReadOnlyList<FoodSearchResultDto>>> SearchFood([FromQuery] string query, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(query))
             return BadRequest("Query is required.");
@@ -36,7 +42,9 @@ public sealed class NutritionController : ControllerBase
 
     /// <summary>Returns nutrition data for a Spoonacular ingredient at a given gram amount.</summary>
     [HttpGet("food/{spoonacularId:int}")]
-    public async Task<IActionResult> GetFoodNutrition(int spoonacularId, [FromQuery] double grams = 100, CancellationToken ct = default)
+    [ProducesResponseType<FoodNutritionDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<FoodNutritionDto>> GetFoodNutrition(int spoonacularId, [FromQuery] double grams = 100, CancellationToken ct = default)
     {
         var nutrition = await _sender.Send(new GetFoodNutritionQuery(spoonacularId, grams), ct);
         return nutrition is null ? NotFound() : Ok(nutrition);
@@ -44,7 +52,8 @@ public sealed class NutritionController : ControllerBase
 
     /// <summary>Returns all diary entries for the authenticated user on the given date.</summary>
     [HttpGet("diary")]
-    public async Task<IActionResult> GetDiaryEntries([FromQuery] DateOnly? date, CancellationToken ct)
+    [ProducesResponseType<IReadOnlyList<NutritionEntryDto>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<NutritionEntryDto>>> GetDiaryEntries([FromQuery] DateOnly? date, CancellationToken ct)
     {
         var targetDate = date ?? DateOnly.FromDateTime(DateTime.UtcNow);
         var entries = await _sender.Send(new GetDiaryEntriesQuery(targetDate), ct);
@@ -53,7 +62,9 @@ public sealed class NutritionController : ControllerBase
 
     /// <summary>Adds a food entry to the authenticated user's diary.</summary>
     [HttpPost("diary")]
-    public async Task<IActionResult> AddDiaryEntry([FromBody] AddNutritionEntryRequest request, CancellationToken ct)
+    [ProducesResponseType<NutritionEntryDto>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<NutritionEntryDto>> AddDiaryEntry([FromBody] AddNutritionEntryRequest request, CancellationToken ct)
     {
         var command = new AddNutritionEntryCommand
         {
@@ -73,6 +84,8 @@ public sealed class NutritionController : ControllerBase
 
     /// <summary>Removes a diary entry. Returns 204 on success.</summary>
     [HttpDelete("diary/{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteDiaryEntry(Guid id, CancellationToken ct)
     {
         await _sender.Send(new DeleteNutritionEntryCommand(id), ct);

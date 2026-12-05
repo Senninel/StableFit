@@ -7,6 +7,6 @@
 import type { MatchDecisionType } from './matchDecisionType';
 
 export interface SubmitDecisionCommand {
-  recommendationId?: string;
-  decision?: MatchDecisionType;
+  recommendationId: string;
+  decision: MatchDecisionType;
 }

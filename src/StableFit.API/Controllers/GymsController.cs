@@ -1,13 +1,18 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using StableFit.Application.Gyms.DTOs;
 using StableFit.Application.Gyms.Queries.GetNearbyGyms;
 
 namespace StableFit.API.Controllers;
 
 [ApiController]
+// Untyped error responses (the JWT challenge 401) have an empty body; [ApiController] would
+// otherwise document them as ProblemDetails. Typed ones keep their declared type.
+[ProducesErrorResponseType(typeof(void))]
 [Route("api/gyms")]
 [Authorize]
+[ProducesResponseType(StatusCodes.Status401Unauthorized)] // JWT challenge: empty body
 public sealed class GymsController : ControllerBase
 {
     private readonly ISender _sender;
@@ -18,7 +23,9 @@ public sealed class GymsController : ControllerBase
     }
 
     [HttpGet("nearby")]
-    public async Task<IActionResult> GetNearby(
+    [ProducesResponseType<IReadOnlyList<GymDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<string>(StatusCodes.Status400BadRequest)] // plain message, not ProblemDetails
+    public async Task<ActionResult<IReadOnlyList<GymDto>>> GetNearby(
         [FromQuery] double lat,
         [FromQuery] double lng,
         [FromQuery] int radius = 2000,

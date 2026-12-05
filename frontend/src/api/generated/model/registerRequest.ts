@@ -6,10 +6,7 @@
  */
 
 export interface RegisterRequest {
-  /** @nullable */
-  email?: string | null;
-  /** @nullable */
-  password?: string | null;
-  /** @nullable */
-  username?: string | null;
+  email: string;
+  password: string;
+  username: string;
 }

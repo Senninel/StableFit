@@ -7,13 +7,12 @@
 import type { MealType } from './mealType';
 
 export interface AddNutritionEntryRequest {
-  mealType?: MealType;
-  /** @nullable */
-  foodName?: string | null;
-  calories?: number;
-  proteinGrams?: number;
-  carbGrams?: number;
-  fatGrams?: number;
+  mealType: MealType;
+  foodName: string;
+  calories: number;
+  proteinGrams: number;
+  carbGrams: number;
+  fatGrams: number;
   /** @nullable */
   servingDescription?: string | null;
   /** @nullable */

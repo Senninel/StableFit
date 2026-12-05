@@ -3,13 +3,19 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StableFit.Application.Matching.Commands.EnsureMatchingRun;
 using StableFit.Application.Matching.Commands.SubmitDecision;
+using StableFit.Application.Matching.DTOs;
+using StableFit.Application.Matching.Queries.GetMyActiveMatch;
 using StableFit.Application.Matching.Queries.GetMyRecommendations;
 
 namespace StableFit.API.Controllers;
 
 [ApiController]
+// Untyped error responses (the JWT challenge 401) have an empty body; [ApiController] would
+// otherwise document them as ProblemDetails. Typed ones keep their declared type.
+[ProducesErrorResponseType(typeof(void))]
 [Route("api/matching")]
 [Authorize]
+[ProducesResponseType(StatusCodes.Status401Unauthorized)] // JWT challenge: empty body
 public sealed class MatchingController : ControllerBase
 {
     private readonly ISender _sender;
@@ -27,11 +33,11 @@ public sealed class MatchingController : ControllerBase
     /// In later phases you may want to require an admin role or run it via a background job.
     /// </summary>
     [HttpPost("run/ensure")]
-    [ProducesResponseType(StatusCodes.Status202Accepted)]
-    public async Task<IActionResult> EnsureRun(CancellationToken ct)
+    [ProducesResponseType<MatchingRunDto>(StatusCodes.Status202Accepted)]
+    public async Task<ActionResult<MatchingRunDto>> EnsureRun(CancellationToken ct)
     {
         var runId = await _sender.Send(new EnsureMatchingRunCommand(), ct);
-        return Accepted(new { runId });
+        return Accepted(new MatchingRunDto(runId));
     }
 
     /// <summary>
@@ -39,8 +45,8 @@ public sealed class MatchingController : ControllerBase
     /// Returns an empty array when no active run exists.
     /// </summary>
     [HttpGet("recommendations")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetMyRecommendations(CancellationToken ct)
+    [ProducesResponseType<IReadOnlyList<MatchRecommendationDto>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<MatchRecommendationDto>>> GetMyRecommendations(CancellationToken ct)
     {
         var recommendations = await _sender.Send(new GetMyRecommendationsQuery(), ct);
         return Ok(recommendations);
@@ -51,11 +57,11 @@ public sealed class MatchingController : ControllerBase
     /// Returns 404 Not Found if the user is unmatched.
     /// </summary>
     [HttpGet("my-match")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GetMyActiveMatch(CancellationToken ct)
+    [ProducesResponseType<ActiveMatchDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ActiveMatchDto>> GetMyActiveMatch(CancellationToken ct)
     {
-        var match = await _sender.Send(new StableFit.Application.Matching.Queries.GetMyActiveMatch.GetMyActiveMatchQuery(), ct);
+        var match = await _sender.Send(new GetMyActiveMatchQuery(), ct);
         if (match is null)
             return NotFound();
 
@@ -67,20 +73,21 @@ public sealed class MatchingController : ControllerBase
     /// Returns 201 with the match ID when a mutual like forms a match; 200 otherwise.
     /// </summary>
     [HttpPost("decisions")]
-    [ProducesResponseType(StatusCodes.Status201Created)]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<MatchCreatedDto>(StatusCodes.Status201Created)]
+    [ProducesResponseType<DecisionRecordedDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> SubmitDecision(
         [FromBody] SubmitDecisionCommand command,
         CancellationToken ct)
     {
         var result = await _sender.Send(command, ct);
 
-        if (result.MatchFormed)
-            return Created($"/api/matching/matches/{result.MatchId}", new { result.MatchId });
+        if (result is { MatchFormed: true, MatchId: { } matchId })
+            return Created($"/api/matching/matches/{matchId}", new MatchCreatedDto(matchId));
 
-        return Ok(new { result.MatchFormed });
+        return Ok(new DecisionRecordedDto(result.MatchFormed));
     }
 }
 

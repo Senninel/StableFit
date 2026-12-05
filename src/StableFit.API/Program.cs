@@ -8,7 +8,13 @@ using StableFit.Infrastructure.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    // Document C# nullability: non-nullable reference properties become required and non-null,
+    // so generated clients (orval) get exact types instead of `string | null | undefined` everywhere.
+    options.SupportNonNullableReferenceTypes();
+    options.NonNullableReferenceTypesAsRequired();
+});
 builder.Services.AddControllers();
 builder.Services.AddCors();
 

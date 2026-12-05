@@ -1,17 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { z } from 'zod'
 
 import { getGetApiAuthMeQueryKey, useGetApiAuthMe } from '@/api/generated/auth/auth'
+import type { AuthUserDto } from '@/api/generated/model'
 
-// The spec has no response schema for GET /api/auth/me (the controller returns an anonymous
-// object), so the shape is validated here instead of trusting `void`.
-export const currentUserSchema = z.object({
-  userId: z.string(),
-  email: z.string(),
-  username: z.string(),
-})
-
-export type CurrentUser = z.infer<typeof currentUserSchema>
+export type CurrentUser = AuthUserDto
 
 /** The signed-in user, from GET /api/auth/me. The JWT itself stays in the HttpOnly cookie. */
 export function useCurrentUser({ enabled = true }: { enabled?: boolean } = {}) {
@@ -19,7 +11,12 @@ export function useCurrentUser({ enabled = true }: { enabled?: boolean } = {}) {
     query: {
       enabled,
       staleTime: 5 * 60_000,
-      select: (response) => currentUserSchema.parse(response.data),
+      // apiFetch throws on every non-2xx, so only the 200 branch reaches here; the check narrows
+      // the generated union (200 | 401) for the type checker.
+      select: (response): CurrentUser => {
+        if (response.status !== 200) throw new Error(`Unexpected /me status ${response.status}`)
+        return response.data
+      },
     },
   })
 }

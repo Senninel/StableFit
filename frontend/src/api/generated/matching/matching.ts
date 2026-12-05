@@ -24,8 +24,14 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ActiveMatchDto,
+  DecisionRecordedDto,
+  MatchCreatedDto,
+  MatchRecommendationDto,
+  MatchingRunDto,
   ProblemDetails,
-  SubmitDecisionCommand
+  SubmitDecisionCommand,
+  ValidationProblemDetails
 } from '../model';
 
 import { apiFetch } from '../../client';
@@ -70,17 +76,34 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export type postApiMatchingRunEnsureResponse202 = {
-  data: void
+export type postApiMatchingRunEnsureResponse202TextPlain = {
+  data: MatchingRunDto
   status: 202
 }
 
-export type postApiMatchingRunEnsureResponseSuccess = (postApiMatchingRunEnsureResponse202) & {
+export type postApiMatchingRunEnsureResponse202ApplicationJson = {
+  data: MatchingRunDto
+  status: 202
+}
+
+export type postApiMatchingRunEnsureResponse202TextJson = {
+  data: MatchingRunDto
+  status: 202
+}
+
+export type postApiMatchingRunEnsureResponse401 = {
+  data: void
+  status: 401
+}
+
+export type postApiMatchingRunEnsureResponseSuccess = (postApiMatchingRunEnsureResponse202TextPlain | postApiMatchingRunEnsureResponse202ApplicationJson | postApiMatchingRunEnsureResponse202TextJson) & {
   headers: Headers;
 };
-;
+export type postApiMatchingRunEnsureResponseError = (postApiMatchingRunEnsureResponse401) & {
+  headers: Headers;
+};
 
-export type postApiMatchingRunEnsureResponse = (postApiMatchingRunEnsureResponseSuccess)
+export type postApiMatchingRunEnsureResponse = (postApiMatchingRunEnsureResponseSuccess | postApiMatchingRunEnsureResponseError)
 
 export const getPostApiMatchingRunEnsureUrl = () => {
 
@@ -107,7 +130,7 @@ export const postApiMatchingRunEnsure = async ( options?: Parameters<typeof apiF
 
 export const getPostApiMatchingRunEnsureMutationKey = () => ['postApiMatchingRunEnsure'] as const;
 
-export const getPostApiMatchingRunEnsureMutationOptions = <TError = unknown,
+export const getPostApiMatchingRunEnsureMutationOptions = <TError = void,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiMatchingRunEnsure>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof postApiMatchingRunEnsure>>, TError,void, TContext> => {
 
@@ -136,10 +159,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type PostApiMatchingRunEnsureMutationResult = NonNullable<Awaited<ReturnType<typeof postApiMatchingRunEnsure>>>
 
-    export type PostApiMatchingRunEnsureMutationError = unknown
+    export type PostApiMatchingRunEnsureMutationError = void
 
 
-    export const usePostApiMatchingRunEnsure = <TError = unknown,
+    export const usePostApiMatchingRunEnsure = <TError = void,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiMatchingRunEnsure>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof postApiMatchingRunEnsure>>,
@@ -149,17 +172,34 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getPostApiMatchingRunEnsureMutationOptions(options), queryClient);
     }
-    export type getApiMatchingRecommendationsResponse200 = {
-  data: void
+    export type getApiMatchingRecommendationsResponse200TextPlain = {
+  data: MatchRecommendationDto[]
   status: 200
 }
 
-export type getApiMatchingRecommendationsResponseSuccess = (getApiMatchingRecommendationsResponse200) & {
+export type getApiMatchingRecommendationsResponse200ApplicationJson = {
+  data: MatchRecommendationDto[]
+  status: 200
+}
+
+export type getApiMatchingRecommendationsResponse200TextJson = {
+  data: MatchRecommendationDto[]
+  status: 200
+}
+
+export type getApiMatchingRecommendationsResponse401 = {
+  data: void
+  status: 401
+}
+
+export type getApiMatchingRecommendationsResponseSuccess = (getApiMatchingRecommendationsResponse200TextPlain | getApiMatchingRecommendationsResponse200ApplicationJson | getApiMatchingRecommendationsResponse200TextJson) & {
   headers: Headers;
 };
-;
+export type getApiMatchingRecommendationsResponseError = (getApiMatchingRecommendationsResponse401) & {
+  headers: Headers;
+};
 
-export type getApiMatchingRecommendationsResponse = (getApiMatchingRecommendationsResponseSuccess)
+export type getApiMatchingRecommendationsResponse = (getApiMatchingRecommendationsResponseSuccess | getApiMatchingRecommendationsResponseError)
 
 export const getGetApiMatchingRecommendationsUrl = () => {
 
@@ -191,7 +231,7 @@ export const getGetApiMatchingRecommendationsQueryKey = () => {
     }
 
 
-export const getGetApiMatchingRecommendationsQueryOptions = <TData = Awaited<ReturnType<typeof getApiMatchingRecommendations>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMatchingRecommendations>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetApiMatchingRecommendationsQueryOptions = <TData = Awaited<ReturnType<typeof getApiMatchingRecommendations>>, TError = void>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMatchingRecommendations>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -210,10 +250,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetApiMatchingRecommendationsQueryResult = NonNullable<Awaited<ReturnType<typeof getApiMatchingRecommendations>>>
-export type GetApiMatchingRecommendationsQueryError = unknown
+export type GetApiMatchingRecommendationsQueryError = void
 
 
-export function useGetApiMatchingRecommendations<TData = Awaited<ReturnType<typeof getApiMatchingRecommendations>>, TError = unknown>(
+export function useGetApiMatchingRecommendations<TData = Awaited<ReturnType<typeof getApiMatchingRecommendations>>, TError = void>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMatchingRecommendations>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiMatchingRecommendations>>,
@@ -223,7 +263,7 @@ export function useGetApiMatchingRecommendations<TData = Awaited<ReturnType<type
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiMatchingRecommendations<TData = Awaited<ReturnType<typeof getApiMatchingRecommendations>>, TError = unknown>(
+export function useGetApiMatchingRecommendations<TData = Awaited<ReturnType<typeof getApiMatchingRecommendations>>, TError = void>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMatchingRecommendations>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiMatchingRecommendations>>,
@@ -233,11 +273,11 @@ export function useGetApiMatchingRecommendations<TData = Awaited<ReturnType<type
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiMatchingRecommendations<TData = Awaited<ReturnType<typeof getApiMatchingRecommendations>>, TError = unknown>(
+export function useGetApiMatchingRecommendations<TData = Awaited<ReturnType<typeof getApiMatchingRecommendations>>, TError = void>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMatchingRecommendations>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiMatchingRecommendations<TData = Awaited<ReturnType<typeof getApiMatchingRecommendations>>, TError = unknown>(
+export function useGetApiMatchingRecommendations<TData = Awaited<ReturnType<typeof getApiMatchingRecommendations>>, TError = void>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMatchingRecommendations>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -254,9 +294,24 @@ export function useGetApiMatchingRecommendations<TData = Awaited<ReturnType<type
 
 
 
-export type getApiMatchingMyMatchResponse200 = {
-  data: void
+export type getApiMatchingMyMatchResponse200TextPlain = {
+  data: ActiveMatchDto
   status: 200
+}
+
+export type getApiMatchingMyMatchResponse200ApplicationJson = {
+  data: ActiveMatchDto
+  status: 200
+}
+
+export type getApiMatchingMyMatchResponse200TextJson = {
+  data: ActiveMatchDto
+  status: 200
+}
+
+export type getApiMatchingMyMatchResponse401 = {
+  data: void
+  status: 401
 }
 
 export type getApiMatchingMyMatchResponse404TextPlain = {
@@ -274,10 +329,10 @@ export type getApiMatchingMyMatchResponse404TextJson = {
   status: 404
 }
 
-export type getApiMatchingMyMatchResponseSuccess = (getApiMatchingMyMatchResponse200) & {
+export type getApiMatchingMyMatchResponseSuccess = (getApiMatchingMyMatchResponse200TextPlain | getApiMatchingMyMatchResponse200ApplicationJson | getApiMatchingMyMatchResponse200TextJson) & {
   headers: Headers;
 };
-export type getApiMatchingMyMatchResponseError = (getApiMatchingMyMatchResponse404TextPlain | getApiMatchingMyMatchResponse404ApplicationJson | getApiMatchingMyMatchResponse404TextJson) & {
+export type getApiMatchingMyMatchResponseError = (getApiMatchingMyMatchResponse401 | getApiMatchingMyMatchResponse404TextPlain | getApiMatchingMyMatchResponse404ApplicationJson | getApiMatchingMyMatchResponse404TextJson) & {
   headers: Headers;
 };
 
@@ -313,7 +368,7 @@ export const getGetApiMatchingMyMatchQueryKey = () => {
     }
 
 
-export const getGetApiMatchingMyMatchQueryOptions = <TData = Awaited<ReturnType<typeof getApiMatchingMyMatch>>, TError = ProblemDetails>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMatchingMyMatch>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetApiMatchingMyMatchQueryOptions = <TData = Awaited<ReturnType<typeof getApiMatchingMyMatch>>, TError = void | ProblemDetails>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMatchingMyMatch>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -332,10 +387,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetApiMatchingMyMatchQueryResult = NonNullable<Awaited<ReturnType<typeof getApiMatchingMyMatch>>>
-export type GetApiMatchingMyMatchQueryError = ProblemDetails
+export type GetApiMatchingMyMatchQueryError = void | ProblemDetails
 
 
-export function useGetApiMatchingMyMatch<TData = Awaited<ReturnType<typeof getApiMatchingMyMatch>>, TError = ProblemDetails>(
+export function useGetApiMatchingMyMatch<TData = Awaited<ReturnType<typeof getApiMatchingMyMatch>>, TError = void | ProblemDetails>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMatchingMyMatch>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiMatchingMyMatch>>,
@@ -345,7 +400,7 @@ export function useGetApiMatchingMyMatch<TData = Awaited<ReturnType<typeof getAp
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiMatchingMyMatch<TData = Awaited<ReturnType<typeof getApiMatchingMyMatch>>, TError = ProblemDetails>(
+export function useGetApiMatchingMyMatch<TData = Awaited<ReturnType<typeof getApiMatchingMyMatch>>, TError = void | ProblemDetails>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMatchingMyMatch>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiMatchingMyMatch>>,
@@ -355,11 +410,11 @@ export function useGetApiMatchingMyMatch<TData = Awaited<ReturnType<typeof getAp
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiMatchingMyMatch<TData = Awaited<ReturnType<typeof getApiMatchingMyMatch>>, TError = ProblemDetails>(
+export function useGetApiMatchingMyMatch<TData = Awaited<ReturnType<typeof getApiMatchingMyMatch>>, TError = void | ProblemDetails>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMatchingMyMatch>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiMatchingMyMatch<TData = Awaited<ReturnType<typeof getApiMatchingMyMatch>>, TError = ProblemDetails>(
+export function useGetApiMatchingMyMatch<TData = Awaited<ReturnType<typeof getApiMatchingMyMatch>>, TError = void | ProblemDetails>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMatchingMyMatch>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -376,14 +431,54 @@ export function useGetApiMatchingMyMatch<TData = Awaited<ReturnType<typeof getAp
 
 
 
-export type postApiMatchingDecisionsResponse200 = {
-  data: void
+export type postApiMatchingDecisionsResponse200TextPlain = {
+  data: DecisionRecordedDto
   status: 200
 }
 
-export type postApiMatchingDecisionsResponse201 = {
-  data: void
+export type postApiMatchingDecisionsResponse200ApplicationJson = {
+  data: DecisionRecordedDto
+  status: 200
+}
+
+export type postApiMatchingDecisionsResponse200TextJson = {
+  data: DecisionRecordedDto
+  status: 200
+}
+
+export type postApiMatchingDecisionsResponse201TextPlain = {
+  data: MatchCreatedDto
   status: 201
+}
+
+export type postApiMatchingDecisionsResponse201ApplicationJson = {
+  data: MatchCreatedDto
+  status: 201
+}
+
+export type postApiMatchingDecisionsResponse201TextJson = {
+  data: MatchCreatedDto
+  status: 201
+}
+
+export type postApiMatchingDecisionsResponse400TextPlain = {
+  data: ValidationProblemDetails
+  status: 400
+}
+
+export type postApiMatchingDecisionsResponse400ApplicationJson = {
+  data: ValidationProblemDetails
+  status: 400
+}
+
+export type postApiMatchingDecisionsResponse400TextJson = {
+  data: ValidationProblemDetails
+  status: 400
+}
+
+export type postApiMatchingDecisionsResponse401 = {
+  data: void
+  status: 401
 }
 
 export type postApiMatchingDecisionsResponse404TextPlain = {
@@ -416,10 +511,10 @@ export type postApiMatchingDecisionsResponse409TextJson = {
   status: 409
 }
 
-export type postApiMatchingDecisionsResponseSuccess = (postApiMatchingDecisionsResponse200 | postApiMatchingDecisionsResponse201) & {
+export type postApiMatchingDecisionsResponseSuccess = (postApiMatchingDecisionsResponse200TextPlain | postApiMatchingDecisionsResponse200ApplicationJson | postApiMatchingDecisionsResponse200TextJson | postApiMatchingDecisionsResponse201TextPlain | postApiMatchingDecisionsResponse201ApplicationJson | postApiMatchingDecisionsResponse201TextJson) & {
   headers: Headers;
 };
-export type postApiMatchingDecisionsResponseError = (postApiMatchingDecisionsResponse404TextPlain | postApiMatchingDecisionsResponse404ApplicationJson | postApiMatchingDecisionsResponse404TextJson | postApiMatchingDecisionsResponse409TextPlain | postApiMatchingDecisionsResponse409ApplicationJson | postApiMatchingDecisionsResponse409TextJson) & {
+export type postApiMatchingDecisionsResponseError = (postApiMatchingDecisionsResponse400TextPlain | postApiMatchingDecisionsResponse400ApplicationJson | postApiMatchingDecisionsResponse400TextJson | postApiMatchingDecisionsResponse401 | postApiMatchingDecisionsResponse404TextPlain | postApiMatchingDecisionsResponse404ApplicationJson | postApiMatchingDecisionsResponse404TextJson | postApiMatchingDecisionsResponse409TextPlain | postApiMatchingDecisionsResponse409ApplicationJson | postApiMatchingDecisionsResponse409TextJson) & {
   headers: Headers;
 };
 
@@ -450,7 +545,7 @@ export const postApiMatchingDecisions = async (submitDecisionCommand?: SubmitDec
 
 export const getPostApiMatchingDecisionsMutationKey = () => ['postApiMatchingDecisions'] as const;
 
-export const getPostApiMatchingDecisionsMutationOptions = <TError = ProblemDetails,
+export const getPostApiMatchingDecisionsMutationOptions = <TError = ValidationProblemDetails | void | ProblemDetails,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiMatchingDecisions>>, TError,PostApiMatchingDecisionsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof postApiMatchingDecisions>>, TError,PostApiMatchingDecisionsMutationVariables, TContext> => {
 
@@ -479,10 +574,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type PostApiMatchingDecisionsMutationResult = NonNullable<Awaited<ReturnType<typeof postApiMatchingDecisions>>>
     export type PostApiMatchingDecisionsMutationBody = SubmitDecisionCommand | undefined
-    export type PostApiMatchingDecisionsMutationError = ProblemDetails
+    export type PostApiMatchingDecisionsMutationError = ValidationProblemDetails | void | ProblemDetails
     export type PostApiMatchingDecisionsMutationVariables = {data?: SubmitDecisionCommand}
 
-    export const usePostApiMatchingDecisions = <TError = ProblemDetails,
+    export const usePostApiMatchingDecisions = <TError = ValidationProblemDetails | void | ProblemDetails,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiMatchingDecisions>>, TError,PostApiMatchingDecisionsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof postApiMatchingDecisions>>,

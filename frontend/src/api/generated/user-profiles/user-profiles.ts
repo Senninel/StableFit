@@ -25,8 +25,11 @@ import type {
 
 import type {
   CreateUserProfileRequest,
+  ProblemDetails,
   SetPreferredGymCommand,
-  UpdateMyUserProfileRequest
+  UpdateMyUserProfileRequest,
+  UserProfileDto,
+  ValidationProblemDetails
 } from '../model';
 
 import { apiFetch } from '../../client';
@@ -71,17 +74,64 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export type postApiUserProfilesResponse200 = {
-  data: void
-  status: 200
+export type postApiUserProfilesResponse201TextPlain = {
+  data: UserProfileDto
+  status: 201
 }
 
-export type postApiUserProfilesResponseSuccess = (postApiUserProfilesResponse200) & {
+export type postApiUserProfilesResponse201ApplicationJson = {
+  data: UserProfileDto
+  status: 201
+}
+
+export type postApiUserProfilesResponse201TextJson = {
+  data: UserProfileDto
+  status: 201
+}
+
+export type postApiUserProfilesResponse400TextPlain = {
+  data: ValidationProblemDetails
+  status: 400
+}
+
+export type postApiUserProfilesResponse400ApplicationJson = {
+  data: ValidationProblemDetails
+  status: 400
+}
+
+export type postApiUserProfilesResponse400TextJson = {
+  data: ValidationProblemDetails
+  status: 400
+}
+
+export type postApiUserProfilesResponse401 = {
+  data: void
+  status: 401
+}
+
+export type postApiUserProfilesResponse409TextPlain = {
+  data: ProblemDetails
+  status: 409
+}
+
+export type postApiUserProfilesResponse409ApplicationJson = {
+  data: ProblemDetails
+  status: 409
+}
+
+export type postApiUserProfilesResponse409TextJson = {
+  data: ProblemDetails
+  status: 409
+}
+
+export type postApiUserProfilesResponseSuccess = (postApiUserProfilesResponse201TextPlain | postApiUserProfilesResponse201ApplicationJson | postApiUserProfilesResponse201TextJson) & {
   headers: Headers;
 };
-;
+export type postApiUserProfilesResponseError = (postApiUserProfilesResponse400TextPlain | postApiUserProfilesResponse400ApplicationJson | postApiUserProfilesResponse400TextJson | postApiUserProfilesResponse401 | postApiUserProfilesResponse409TextPlain | postApiUserProfilesResponse409ApplicationJson | postApiUserProfilesResponse409TextJson) & {
+  headers: Headers;
+};
 
-export type postApiUserProfilesResponse = (postApiUserProfilesResponseSuccess)
+export type postApiUserProfilesResponse = (postApiUserProfilesResponseSuccess | postApiUserProfilesResponseError)
 
 export const getPostApiUserProfilesUrl = () => {
 
@@ -108,7 +158,7 @@ export const postApiUserProfiles = async (createUserProfileRequest?: CreateUserP
 
 export const getPostApiUserProfilesMutationKey = () => ['postApiUserProfiles'] as const;
 
-export const getPostApiUserProfilesMutationOptions = <TError = unknown,
+export const getPostApiUserProfilesMutationOptions = <TError = ValidationProblemDetails | void | ProblemDetails,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiUserProfiles>>, TError,PostApiUserProfilesMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof postApiUserProfiles>>, TError,PostApiUserProfilesMutationVariables, TContext> => {
 
@@ -137,10 +187,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type PostApiUserProfilesMutationResult = NonNullable<Awaited<ReturnType<typeof postApiUserProfiles>>>
     export type PostApiUserProfilesMutationBody = CreateUserProfileRequest | undefined
-    export type PostApiUserProfilesMutationError = unknown
+    export type PostApiUserProfilesMutationError = ValidationProblemDetails | void | ProblemDetails
     export type PostApiUserProfilesMutationVariables = {data?: CreateUserProfileRequest}
 
-    export const usePostApiUserProfiles = <TError = unknown,
+    export const usePostApiUserProfiles = <TError = ValidationProblemDetails | void | ProblemDetails,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiUserProfiles>>, TError,PostApiUserProfilesMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof postApiUserProfiles>>,
@@ -150,12 +200,22 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getPostApiUserProfilesMutationOptions(options), queryClient);
     }
-    export type getApiUserProfilesResponse200 = {
-  data: void
+    export type getApiUserProfilesResponse200TextPlain = {
+  data: UserProfileDto[]
   status: 200
 }
 
-export type getApiUserProfilesResponseSuccess = (getApiUserProfilesResponse200) & {
+export type getApiUserProfilesResponse200ApplicationJson = {
+  data: UserProfileDto[]
+  status: 200
+}
+
+export type getApiUserProfilesResponse200TextJson = {
+  data: UserProfileDto[]
+  status: 200
+}
+
+export type getApiUserProfilesResponseSuccess = (getApiUserProfilesResponse200TextPlain | getApiUserProfilesResponse200ApplicationJson | getApiUserProfilesResponse200TextJson) & {
   headers: Headers;
 };
 ;
@@ -255,17 +315,44 @@ export function useGetApiUserProfiles<TData = Awaited<ReturnType<typeof getApiUs
 
 
 
-export type getApiUserProfilesIdResponse200 = {
-  data: void
+export type getApiUserProfilesIdResponse200TextPlain = {
+  data: UserProfileDto
   status: 200
 }
 
-export type getApiUserProfilesIdResponseSuccess = (getApiUserProfilesIdResponse200) & {
+export type getApiUserProfilesIdResponse200ApplicationJson = {
+  data: UserProfileDto
+  status: 200
+}
+
+export type getApiUserProfilesIdResponse200TextJson = {
+  data: UserProfileDto
+  status: 200
+}
+
+export type getApiUserProfilesIdResponse404TextPlain = {
+  data: ProblemDetails
+  status: 404
+}
+
+export type getApiUserProfilesIdResponse404ApplicationJson = {
+  data: ProblemDetails
+  status: 404
+}
+
+export type getApiUserProfilesIdResponse404TextJson = {
+  data: ProblemDetails
+  status: 404
+}
+
+export type getApiUserProfilesIdResponseSuccess = (getApiUserProfilesIdResponse200TextPlain | getApiUserProfilesIdResponse200ApplicationJson | getApiUserProfilesIdResponse200TextJson) & {
   headers: Headers;
 };
-;
+export type getApiUserProfilesIdResponseError = (getApiUserProfilesIdResponse404TextPlain | getApiUserProfilesIdResponse404ApplicationJson | getApiUserProfilesIdResponse404TextJson) & {
+  headers: Headers;
+};
 
-export type getApiUserProfilesIdResponse = (getApiUserProfilesIdResponseSuccess)
+export type getApiUserProfilesIdResponse = (getApiUserProfilesIdResponseSuccess | getApiUserProfilesIdResponseError)
 
 export const getGetApiUserProfilesIdUrl = (id: string,) => {
 
@@ -297,7 +384,7 @@ export const getGetApiUserProfilesIdQueryKey = (id: string,) => {
     }
 
 
-export const getGetApiUserProfilesIdQueryOptions = <TData = Awaited<ReturnType<typeof getApiUserProfilesId>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiUserProfilesId>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetApiUserProfilesIdQueryOptions = <TData = Awaited<ReturnType<typeof getApiUserProfilesId>>, TError = ProblemDetails>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiUserProfilesId>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -316,10 +403,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetApiUserProfilesIdQueryResult = NonNullable<Awaited<ReturnType<typeof getApiUserProfilesId>>>
-export type GetApiUserProfilesIdQueryError = unknown
+export type GetApiUserProfilesIdQueryError = ProblemDetails
 
 
-export function useGetApiUserProfilesId<TData = Awaited<ReturnType<typeof getApiUserProfilesId>>, TError = unknown>(
+export function useGetApiUserProfilesId<TData = Awaited<ReturnType<typeof getApiUserProfilesId>>, TError = ProblemDetails>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiUserProfilesId>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiUserProfilesId>>,
@@ -329,7 +416,7 @@ export function useGetApiUserProfilesId<TData = Awaited<ReturnType<typeof getApi
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiUserProfilesId<TData = Awaited<ReturnType<typeof getApiUserProfilesId>>, TError = unknown>(
+export function useGetApiUserProfilesId<TData = Awaited<ReturnType<typeof getApiUserProfilesId>>, TError = ProblemDetails>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiUserProfilesId>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiUserProfilesId>>,
@@ -339,11 +426,11 @@ export function useGetApiUserProfilesId<TData = Awaited<ReturnType<typeof getApi
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiUserProfilesId<TData = Awaited<ReturnType<typeof getApiUserProfilesId>>, TError = unknown>(
+export function useGetApiUserProfilesId<TData = Awaited<ReturnType<typeof getApiUserProfilesId>>, TError = ProblemDetails>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiUserProfilesId>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiUserProfilesId<TData = Awaited<ReturnType<typeof getApiUserProfilesId>>, TError = unknown>(
+export function useGetApiUserProfilesId<TData = Awaited<ReturnType<typeof getApiUserProfilesId>>, TError = ProblemDetails>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiUserProfilesId>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -360,17 +447,49 @@ export function useGetApiUserProfilesId<TData = Awaited<ReturnType<typeof getApi
 
 
 
-export type getApiUserProfilesMeResponse200 = {
-  data: void
+export type getApiUserProfilesMeResponse200TextPlain = {
+  data: UserProfileDto
   status: 200
 }
 
-export type getApiUserProfilesMeResponseSuccess = (getApiUserProfilesMeResponse200) & {
+export type getApiUserProfilesMeResponse200ApplicationJson = {
+  data: UserProfileDto
+  status: 200
+}
+
+export type getApiUserProfilesMeResponse200TextJson = {
+  data: UserProfileDto
+  status: 200
+}
+
+export type getApiUserProfilesMeResponse401 = {
+  data: void
+  status: 401
+}
+
+export type getApiUserProfilesMeResponse404TextPlain = {
+  data: ProblemDetails
+  status: 404
+}
+
+export type getApiUserProfilesMeResponse404ApplicationJson = {
+  data: ProblemDetails
+  status: 404
+}
+
+export type getApiUserProfilesMeResponse404TextJson = {
+  data: ProblemDetails
+  status: 404
+}
+
+export type getApiUserProfilesMeResponseSuccess = (getApiUserProfilesMeResponse200TextPlain | getApiUserProfilesMeResponse200ApplicationJson | getApiUserProfilesMeResponse200TextJson) & {
   headers: Headers;
 };
-;
+export type getApiUserProfilesMeResponseError = (getApiUserProfilesMeResponse401 | getApiUserProfilesMeResponse404TextPlain | getApiUserProfilesMeResponse404ApplicationJson | getApiUserProfilesMeResponse404TextJson) & {
+  headers: Headers;
+};
 
-export type getApiUserProfilesMeResponse = (getApiUserProfilesMeResponseSuccess)
+export type getApiUserProfilesMeResponse = (getApiUserProfilesMeResponseSuccess | getApiUserProfilesMeResponseError)
 
 export const getGetApiUserProfilesMeUrl = () => {
 
@@ -402,7 +521,7 @@ export const getGetApiUserProfilesMeQueryKey = () => {
     }
 
 
-export const getGetApiUserProfilesMeQueryOptions = <TData = Awaited<ReturnType<typeof getApiUserProfilesMe>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiUserProfilesMe>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetApiUserProfilesMeQueryOptions = <TData = Awaited<ReturnType<typeof getApiUserProfilesMe>>, TError = void | ProblemDetails>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiUserProfilesMe>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -421,10 +540,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetApiUserProfilesMeQueryResult = NonNullable<Awaited<ReturnType<typeof getApiUserProfilesMe>>>
-export type GetApiUserProfilesMeQueryError = unknown
+export type GetApiUserProfilesMeQueryError = void | ProblemDetails
 
 
-export function useGetApiUserProfilesMe<TData = Awaited<ReturnType<typeof getApiUserProfilesMe>>, TError = unknown>(
+export function useGetApiUserProfilesMe<TData = Awaited<ReturnType<typeof getApiUserProfilesMe>>, TError = void | ProblemDetails>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiUserProfilesMe>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiUserProfilesMe>>,
@@ -434,7 +553,7 @@ export function useGetApiUserProfilesMe<TData = Awaited<ReturnType<typeof getApi
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiUserProfilesMe<TData = Awaited<ReturnType<typeof getApiUserProfilesMe>>, TError = unknown>(
+export function useGetApiUserProfilesMe<TData = Awaited<ReturnType<typeof getApiUserProfilesMe>>, TError = void | ProblemDetails>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiUserProfilesMe>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiUserProfilesMe>>,
@@ -444,11 +563,11 @@ export function useGetApiUserProfilesMe<TData = Awaited<ReturnType<typeof getApi
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiUserProfilesMe<TData = Awaited<ReturnType<typeof getApiUserProfilesMe>>, TError = unknown>(
+export function useGetApiUserProfilesMe<TData = Awaited<ReturnType<typeof getApiUserProfilesMe>>, TError = void | ProblemDetails>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiUserProfilesMe>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiUserProfilesMe<TData = Awaited<ReturnType<typeof getApiUserProfilesMe>>, TError = unknown>(
+export function useGetApiUserProfilesMe<TData = Awaited<ReturnType<typeof getApiUserProfilesMe>>, TError = void | ProblemDetails>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiUserProfilesMe>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -465,17 +584,54 @@ export function useGetApiUserProfilesMe<TData = Awaited<ReturnType<typeof getApi
 
 
 
-export type putApiUserProfilesMeResponse200 = {
+export type putApiUserProfilesMeResponse204 = {
   data: void
-  status: 200
+  status: 204
 }
 
-export type putApiUserProfilesMeResponseSuccess = (putApiUserProfilesMeResponse200) & {
+export type putApiUserProfilesMeResponse400TextPlain = {
+  data: ValidationProblemDetails
+  status: 400
+}
+
+export type putApiUserProfilesMeResponse400ApplicationJson = {
+  data: ValidationProblemDetails
+  status: 400
+}
+
+export type putApiUserProfilesMeResponse400TextJson = {
+  data: ValidationProblemDetails
+  status: 400
+}
+
+export type putApiUserProfilesMeResponse401 = {
+  data: void
+  status: 401
+}
+
+export type putApiUserProfilesMeResponse404TextPlain = {
+  data: ProblemDetails
+  status: 404
+}
+
+export type putApiUserProfilesMeResponse404ApplicationJson = {
+  data: ProblemDetails
+  status: 404
+}
+
+export type putApiUserProfilesMeResponse404TextJson = {
+  data: ProblemDetails
+  status: 404
+}
+
+export type putApiUserProfilesMeResponseSuccess = (putApiUserProfilesMeResponse204) & {
   headers: Headers;
 };
-;
+export type putApiUserProfilesMeResponseError = (putApiUserProfilesMeResponse400TextPlain | putApiUserProfilesMeResponse400ApplicationJson | putApiUserProfilesMeResponse400TextJson | putApiUserProfilesMeResponse401 | putApiUserProfilesMeResponse404TextPlain | putApiUserProfilesMeResponse404ApplicationJson | putApiUserProfilesMeResponse404TextJson) & {
+  headers: Headers;
+};
 
-export type putApiUserProfilesMeResponse = (putApiUserProfilesMeResponseSuccess)
+export type putApiUserProfilesMeResponse = (putApiUserProfilesMeResponseSuccess | putApiUserProfilesMeResponseError)
 
 export const getPutApiUserProfilesMeUrl = () => {
 
@@ -502,7 +658,7 @@ export const putApiUserProfilesMe = async (updateMyUserProfileRequest?: UpdateMy
 
 export const getPutApiUserProfilesMeMutationKey = () => ['putApiUserProfilesMe'] as const;
 
-export const getPutApiUserProfilesMeMutationOptions = <TError = unknown,
+export const getPutApiUserProfilesMeMutationOptions = <TError = ValidationProblemDetails | void | ProblemDetails,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiUserProfilesMe>>, TError,PutApiUserProfilesMeMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof putApiUserProfilesMe>>, TError,PutApiUserProfilesMeMutationVariables, TContext> => {
 
@@ -531,10 +687,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type PutApiUserProfilesMeMutationResult = NonNullable<Awaited<ReturnType<typeof putApiUserProfilesMe>>>
     export type PutApiUserProfilesMeMutationBody = UpdateMyUserProfileRequest | undefined
-    export type PutApiUserProfilesMeMutationError = unknown
+    export type PutApiUserProfilesMeMutationError = ValidationProblemDetails | void | ProblemDetails
     export type PutApiUserProfilesMeMutationVariables = {data?: UpdateMyUserProfileRequest}
 
-    export const usePutApiUserProfilesMe = <TError = unknown,
+    export const usePutApiUserProfilesMe = <TError = ValidationProblemDetails | void | ProblemDetails,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiUserProfilesMe>>, TError,PutApiUserProfilesMeMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof putApiUserProfilesMe>>,
@@ -544,17 +700,54 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getPutApiUserProfilesMeMutationOptions(options), queryClient);
     }
-    export type putApiUserProfilesMePreferredGymResponse200 = {
+    export type putApiUserProfilesMePreferredGymResponse204 = {
   data: void
-  status: 200
+  status: 204
 }
 
-export type putApiUserProfilesMePreferredGymResponseSuccess = (putApiUserProfilesMePreferredGymResponse200) & {
+export type putApiUserProfilesMePreferredGymResponse400TextPlain = {
+  data: ValidationProblemDetails
+  status: 400
+}
+
+export type putApiUserProfilesMePreferredGymResponse400ApplicationJson = {
+  data: ValidationProblemDetails
+  status: 400
+}
+
+export type putApiUserProfilesMePreferredGymResponse400TextJson = {
+  data: ValidationProblemDetails
+  status: 400
+}
+
+export type putApiUserProfilesMePreferredGymResponse401 = {
+  data: void
+  status: 401
+}
+
+export type putApiUserProfilesMePreferredGymResponse404TextPlain = {
+  data: ProblemDetails
+  status: 404
+}
+
+export type putApiUserProfilesMePreferredGymResponse404ApplicationJson = {
+  data: ProblemDetails
+  status: 404
+}
+
+export type putApiUserProfilesMePreferredGymResponse404TextJson = {
+  data: ProblemDetails
+  status: 404
+}
+
+export type putApiUserProfilesMePreferredGymResponseSuccess = (putApiUserProfilesMePreferredGymResponse204) & {
   headers: Headers;
 };
-;
+export type putApiUserProfilesMePreferredGymResponseError = (putApiUserProfilesMePreferredGymResponse400TextPlain | putApiUserProfilesMePreferredGymResponse400ApplicationJson | putApiUserProfilesMePreferredGymResponse400TextJson | putApiUserProfilesMePreferredGymResponse401 | putApiUserProfilesMePreferredGymResponse404TextPlain | putApiUserProfilesMePreferredGymResponse404ApplicationJson | putApiUserProfilesMePreferredGymResponse404TextJson) & {
+  headers: Headers;
+};
 
-export type putApiUserProfilesMePreferredGymResponse = (putApiUserProfilesMePreferredGymResponseSuccess)
+export type putApiUserProfilesMePreferredGymResponse = (putApiUserProfilesMePreferredGymResponseSuccess | putApiUserProfilesMePreferredGymResponseError)
 
 export const getPutApiUserProfilesMePreferredGymUrl = () => {
 
@@ -581,7 +774,7 @@ export const putApiUserProfilesMePreferredGym = async (setPreferredGymCommand?: 
 
 export const getPutApiUserProfilesMePreferredGymMutationKey = () => ['putApiUserProfilesMePreferredGym'] as const;
 
-export const getPutApiUserProfilesMePreferredGymMutationOptions = <TError = unknown,
+export const getPutApiUserProfilesMePreferredGymMutationOptions = <TError = ValidationProblemDetails | void | ProblemDetails,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiUserProfilesMePreferredGym>>, TError,PutApiUserProfilesMePreferredGymMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof putApiUserProfilesMePreferredGym>>, TError,PutApiUserProfilesMePreferredGymMutationVariables, TContext> => {
 
@@ -610,10 +803,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type PutApiUserProfilesMePreferredGymMutationResult = NonNullable<Awaited<ReturnType<typeof putApiUserProfilesMePreferredGym>>>
     export type PutApiUserProfilesMePreferredGymMutationBody = SetPreferredGymCommand | undefined
-    export type PutApiUserProfilesMePreferredGymMutationError = unknown
+    export type PutApiUserProfilesMePreferredGymMutationError = ValidationProblemDetails | void | ProblemDetails
     export type PutApiUserProfilesMePreferredGymMutationVariables = {data?: SetPreferredGymCommand}
 
-    export const usePutApiUserProfilesMePreferredGym = <TError = unknown,
+    export const usePutApiUserProfilesMePreferredGym = <TError = ValidationProblemDetails | void | ProblemDetails,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiUserProfilesMePreferredGym>>, TError,PutApiUserProfilesMePreferredGymMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof putApiUserProfilesMePreferredGym>>,
@@ -623,17 +816,39 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getPutApiUserProfilesMePreferredGymMutationOptions(options), queryClient);
     }
-    export type deleteApiUserProfilesMePreferredGymResponse200 = {
+    export type deleteApiUserProfilesMePreferredGymResponse204 = {
   data: void
-  status: 200
+  status: 204
 }
 
-export type deleteApiUserProfilesMePreferredGymResponseSuccess = (deleteApiUserProfilesMePreferredGymResponse200) & {
+export type deleteApiUserProfilesMePreferredGymResponse401 = {
+  data: void
+  status: 401
+}
+
+export type deleteApiUserProfilesMePreferredGymResponse404TextPlain = {
+  data: ProblemDetails
+  status: 404
+}
+
+export type deleteApiUserProfilesMePreferredGymResponse404ApplicationJson = {
+  data: ProblemDetails
+  status: 404
+}
+
+export type deleteApiUserProfilesMePreferredGymResponse404TextJson = {
+  data: ProblemDetails
+  status: 404
+}
+
+export type deleteApiUserProfilesMePreferredGymResponseSuccess = (deleteApiUserProfilesMePreferredGymResponse204) & {
   headers: Headers;
 };
-;
+export type deleteApiUserProfilesMePreferredGymResponseError = (deleteApiUserProfilesMePreferredGymResponse401 | deleteApiUserProfilesMePreferredGymResponse404TextPlain | deleteApiUserProfilesMePreferredGymResponse404ApplicationJson | deleteApiUserProfilesMePreferredGymResponse404TextJson) & {
+  headers: Headers;
+};
 
-export type deleteApiUserProfilesMePreferredGymResponse = (deleteApiUserProfilesMePreferredGymResponseSuccess)
+export type deleteApiUserProfilesMePreferredGymResponse = (deleteApiUserProfilesMePreferredGymResponseSuccess | deleteApiUserProfilesMePreferredGymResponseError)
 
 export const getDeleteApiUserProfilesMePreferredGymUrl = () => {
 
@@ -660,7 +875,7 @@ export const deleteApiUserProfilesMePreferredGym = async ( options?: Parameters<
 
 export const getDeleteApiUserProfilesMePreferredGymMutationKey = () => ['deleteApiUserProfilesMePreferredGym'] as const;
 
-export const getDeleteApiUserProfilesMePreferredGymMutationOptions = <TError = unknown,
+export const getDeleteApiUserProfilesMePreferredGymMutationOptions = <TError = void | ProblemDetails,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiUserProfilesMePreferredGym>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteApiUserProfilesMePreferredGym>>, TError,void, TContext> => {
 
@@ -689,10 +904,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type DeleteApiUserProfilesMePreferredGymMutationResult = NonNullable<Awaited<ReturnType<typeof deleteApiUserProfilesMePreferredGym>>>
 
-    export type DeleteApiUserProfilesMePreferredGymMutationError = unknown
+    export type DeleteApiUserProfilesMePreferredGymMutationError = void | ProblemDetails
 
 
-    export const useDeleteApiUserProfilesMePreferredGym = <TError = unknown,
+    export const useDeleteApiUserProfilesMePreferredGym = <TError = void | ProblemDetails,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiUserProfilesMePreferredGym>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deleteApiUserProfilesMePreferredGym>>,

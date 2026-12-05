@@ -6,8 +6,6 @@
  */
 
 export interface LoginRequest {
-  /** @nullable */
-  email?: string | null;
-  /** @nullable */
-  password?: string | null;
+  email: string;
+  password: string;
 }

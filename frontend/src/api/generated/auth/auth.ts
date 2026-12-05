@@ -24,8 +24,11 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AuthUserDto,
   LoginRequest,
-  RegisterRequest
+  ProblemDetails,
+  RegisterRequest,
+  ValidationProblemDetails
 } from '../model';
 
 import { apiFetch } from '../../client';
@@ -70,17 +73,59 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export type postApiAuthRegisterResponse200 = {
-  data: void
-  status: 200
+export type postApiAuthRegisterResponse201TextPlain = {
+  data: AuthUserDto
+  status: 201
 }
 
-export type postApiAuthRegisterResponseSuccess = (postApiAuthRegisterResponse200) & {
+export type postApiAuthRegisterResponse201ApplicationJson = {
+  data: AuthUserDto
+  status: 201
+}
+
+export type postApiAuthRegisterResponse201TextJson = {
+  data: AuthUserDto
+  status: 201
+}
+
+export type postApiAuthRegisterResponse400TextPlain = {
+  data: ValidationProblemDetails
+  status: 400
+}
+
+export type postApiAuthRegisterResponse400ApplicationJson = {
+  data: ValidationProblemDetails
+  status: 400
+}
+
+export type postApiAuthRegisterResponse400TextJson = {
+  data: ValidationProblemDetails
+  status: 400
+}
+
+export type postApiAuthRegisterResponse409TextPlain = {
+  data: ProblemDetails
+  status: 409
+}
+
+export type postApiAuthRegisterResponse409ApplicationJson = {
+  data: ProblemDetails
+  status: 409
+}
+
+export type postApiAuthRegisterResponse409TextJson = {
+  data: ProblemDetails
+  status: 409
+}
+
+export type postApiAuthRegisterResponseSuccess = (postApiAuthRegisterResponse201TextPlain | postApiAuthRegisterResponse201ApplicationJson | postApiAuthRegisterResponse201TextJson) & {
   headers: Headers;
 };
-;
+export type postApiAuthRegisterResponseError = (postApiAuthRegisterResponse400TextPlain | postApiAuthRegisterResponse400ApplicationJson | postApiAuthRegisterResponse400TextJson | postApiAuthRegisterResponse409TextPlain | postApiAuthRegisterResponse409ApplicationJson | postApiAuthRegisterResponse409TextJson) & {
+  headers: Headers;
+};
 
-export type postApiAuthRegisterResponse = (postApiAuthRegisterResponseSuccess)
+export type postApiAuthRegisterResponse = (postApiAuthRegisterResponseSuccess | postApiAuthRegisterResponseError)
 
 export const getPostApiAuthRegisterUrl = () => {
 
@@ -107,7 +152,7 @@ export const postApiAuthRegister = async (registerRequest?: RegisterRequest, opt
 
 export const getPostApiAuthRegisterMutationKey = () => ['postApiAuthRegister'] as const;
 
-export const getPostApiAuthRegisterMutationOptions = <TError = unknown,
+export const getPostApiAuthRegisterMutationOptions = <TError = ValidationProblemDetails | ProblemDetails,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiAuthRegister>>, TError,PostApiAuthRegisterMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof postApiAuthRegister>>, TError,PostApiAuthRegisterMutationVariables, TContext> => {
 
@@ -136,10 +181,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type PostApiAuthRegisterMutationResult = NonNullable<Awaited<ReturnType<typeof postApiAuthRegister>>>
     export type PostApiAuthRegisterMutationBody = RegisterRequest | undefined
-    export type PostApiAuthRegisterMutationError = unknown
+    export type PostApiAuthRegisterMutationError = ValidationProblemDetails | ProblemDetails
     export type PostApiAuthRegisterMutationVariables = {data?: RegisterRequest}
 
-    export const usePostApiAuthRegister = <TError = unknown,
+    export const usePostApiAuthRegister = <TError = ValidationProblemDetails | ProblemDetails,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiAuthRegister>>, TError,PostApiAuthRegisterMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof postApiAuthRegister>>,
@@ -149,17 +194,59 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getPostApiAuthRegisterMutationOptions(options), queryClient);
     }
-    export type postApiAuthLoginResponse200 = {
-  data: void
+    export type postApiAuthLoginResponse200TextPlain = {
+  data: AuthUserDto
   status: 200
 }
 
-export type postApiAuthLoginResponseSuccess = (postApiAuthLoginResponse200) & {
+export type postApiAuthLoginResponse200ApplicationJson = {
+  data: AuthUserDto
+  status: 200
+}
+
+export type postApiAuthLoginResponse200TextJson = {
+  data: AuthUserDto
+  status: 200
+}
+
+export type postApiAuthLoginResponse400TextPlain = {
+  data: ValidationProblemDetails
+  status: 400
+}
+
+export type postApiAuthLoginResponse400ApplicationJson = {
+  data: ValidationProblemDetails
+  status: 400
+}
+
+export type postApiAuthLoginResponse400TextJson = {
+  data: ValidationProblemDetails
+  status: 400
+}
+
+export type postApiAuthLoginResponse401TextPlain = {
+  data: ProblemDetails
+  status: 401
+}
+
+export type postApiAuthLoginResponse401ApplicationJson = {
+  data: ProblemDetails
+  status: 401
+}
+
+export type postApiAuthLoginResponse401TextJson = {
+  data: ProblemDetails
+  status: 401
+}
+
+export type postApiAuthLoginResponseSuccess = (postApiAuthLoginResponse200TextPlain | postApiAuthLoginResponse200ApplicationJson | postApiAuthLoginResponse200TextJson) & {
   headers: Headers;
 };
-;
+export type postApiAuthLoginResponseError = (postApiAuthLoginResponse400TextPlain | postApiAuthLoginResponse400ApplicationJson | postApiAuthLoginResponse400TextJson | postApiAuthLoginResponse401TextPlain | postApiAuthLoginResponse401ApplicationJson | postApiAuthLoginResponse401TextJson) & {
+  headers: Headers;
+};
 
-export type postApiAuthLoginResponse = (postApiAuthLoginResponseSuccess)
+export type postApiAuthLoginResponse = (postApiAuthLoginResponseSuccess | postApiAuthLoginResponseError)
 
 export const getPostApiAuthLoginUrl = () => {
 
@@ -186,7 +273,7 @@ export const postApiAuthLogin = async (loginRequest?: LoginRequest, options?: Pa
 
 export const getPostApiAuthLoginMutationKey = () => ['postApiAuthLogin'] as const;
 
-export const getPostApiAuthLoginMutationOptions = <TError = unknown,
+export const getPostApiAuthLoginMutationOptions = <TError = ValidationProblemDetails | ProblemDetails,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiAuthLogin>>, TError,PostApiAuthLoginMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof postApiAuthLogin>>, TError,PostApiAuthLoginMutationVariables, TContext> => {
 
@@ -215,10 +302,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type PostApiAuthLoginMutationResult = NonNullable<Awaited<ReturnType<typeof postApiAuthLogin>>>
     export type PostApiAuthLoginMutationBody = LoginRequest | undefined
-    export type PostApiAuthLoginMutationError = unknown
+    export type PostApiAuthLoginMutationError = ValidationProblemDetails | ProblemDetails
     export type PostApiAuthLoginMutationVariables = {data?: LoginRequest}
 
-    export const usePostApiAuthLogin = <TError = unknown,
+    export const usePostApiAuthLogin = <TError = ValidationProblemDetails | ProblemDetails,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiAuthLogin>>, TError,PostApiAuthLoginMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof postApiAuthLogin>>,
@@ -228,12 +315,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getPostApiAuthLoginMutationOptions(options), queryClient);
     }
-    export type postApiAuthLogoutResponse200 = {
+    export type postApiAuthLogoutResponse204 = {
   data: void
-  status: 200
+  status: 204
 }
 
-export type postApiAuthLogoutResponseSuccess = (postApiAuthLogoutResponse200) & {
+export type postApiAuthLogoutResponseSuccess = (postApiAuthLogoutResponse204) & {
   headers: Headers;
 };
 ;
@@ -307,17 +394,34 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getPostApiAuthLogoutMutationOptions(options), queryClient);
     }
-    export type getApiAuthMeResponse200 = {
-  data: void
+    export type getApiAuthMeResponse200TextPlain = {
+  data: AuthUserDto
   status: 200
 }
 
-export type getApiAuthMeResponseSuccess = (getApiAuthMeResponse200) & {
+export type getApiAuthMeResponse200ApplicationJson = {
+  data: AuthUserDto
+  status: 200
+}
+
+export type getApiAuthMeResponse200TextJson = {
+  data: AuthUserDto
+  status: 200
+}
+
+export type getApiAuthMeResponse401 = {
+  data: void
+  status: 401
+}
+
+export type getApiAuthMeResponseSuccess = (getApiAuthMeResponse200TextPlain | getApiAuthMeResponse200ApplicationJson | getApiAuthMeResponse200TextJson) & {
   headers: Headers;
 };
-;
+export type getApiAuthMeResponseError = (getApiAuthMeResponse401) & {
+  headers: Headers;
+};
 
-export type getApiAuthMeResponse = (getApiAuthMeResponseSuccess)
+export type getApiAuthMeResponse = (getApiAuthMeResponseSuccess | getApiAuthMeResponseError)
 
 export const getGetApiAuthMeUrl = () => {
 
@@ -349,7 +453,7 @@ export const getGetApiAuthMeQueryKey = () => {
     }
 
 
-export const getGetApiAuthMeQueryOptions = <TData = Awaited<ReturnType<typeof getApiAuthMe>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiAuthMe>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetApiAuthMeQueryOptions = <TData = Awaited<ReturnType<typeof getApiAuthMe>>, TError = void>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiAuthMe>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -368,10 +472,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetApiAuthMeQueryResult = NonNullable<Awaited<ReturnType<typeof getApiAuthMe>>>
-export type GetApiAuthMeQueryError = unknown
+export type GetApiAuthMeQueryError = void
 
 
-export function useGetApiAuthMe<TData = Awaited<ReturnType<typeof getApiAuthMe>>, TError = unknown>(
+export function useGetApiAuthMe<TData = Awaited<ReturnType<typeof getApiAuthMe>>, TError = void>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiAuthMe>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiAuthMe>>,
@@ -381,7 +485,7 @@ export function useGetApiAuthMe<TData = Awaited<ReturnType<typeof getApiAuthMe>>
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiAuthMe<TData = Awaited<ReturnType<typeof getApiAuthMe>>, TError = unknown>(
+export function useGetApiAuthMe<TData = Awaited<ReturnType<typeof getApiAuthMe>>, TError = void>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiAuthMe>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiAuthMe>>,
@@ -391,11 +495,11 @@ export function useGetApiAuthMe<TData = Awaited<ReturnType<typeof getApiAuthMe>>
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiAuthMe<TData = Awaited<ReturnType<typeof getApiAuthMe>>, TError = unknown>(
+export function useGetApiAuthMe<TData = Awaited<ReturnType<typeof getApiAuthMe>>, TError = void>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiAuthMe>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiAuthMe<TData = Awaited<ReturnType<typeof getApiAuthMe>>, TError = unknown>(
+export function useGetApiAuthMe<TData = Awaited<ReturnType<typeof getApiAuthMe>>, TError = void>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiAuthMe>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {

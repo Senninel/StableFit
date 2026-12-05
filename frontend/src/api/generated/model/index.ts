@@ -5,21 +5,35 @@
  * OpenAPI spec version: 1.0
  */
 
+export * from './activeMatchDto';
 export * from './addNutritionEntryRequest';
+export * from './authUserDto';
 export * from './biologicalSex';
 export * from './createUserProfileRequest';
 export * from './dayOfWeek';
+export * from './decisionRecordedDto';
+export * from './exerciseAnalysisDto';
 export * from './fitnessGoal';
+export * from './foodNutritionDto';
+export * from './foodSearchResultDto';
 export * from './getApiGymsNearbyParams';
 export * from './getApiNutritionDiaryParams';
 export * from './getApiNutritionFoodSpoonacularIdParams';
 export * from './getApiNutritionSearchParams';
+export * from './gymDto';
 export * from './loginRequest';
+export * from './matchCreatedDto';
 export * from './matchDecisionType';
+export * from './matchingRunDto';
+export * from './matchRecommendationDto';
 export * from './mealType';
+export * from './nutritionEntryDto';
 export * from './postApiExerciseAnalyzeBody';
 export * from './problemDetails';
 export * from './registerRequest';
 export * from './setPreferredGymCommand';
 export * from './submitDecisionCommand';
 export * from './updateMyUserProfileRequest';
+export * from './userProfileDto';
+export * from './validationProblemDetails';
+export * from './validationProblemDetailsErrors';

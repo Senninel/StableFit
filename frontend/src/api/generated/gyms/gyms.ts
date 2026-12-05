@@ -20,7 +20,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  GetApiGymsNearbyParams
+  GetApiGymsNearbyParams,
+  GymDto
 } from '../model';
 
 import { apiFetch } from '../../client';
@@ -45,17 +46,49 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export type getApiGymsNearbyResponse200 = {
-  data: void
+export type getApiGymsNearbyResponse200TextPlain = {
+  data: GymDto[]
   status: 200
 }
 
-export type getApiGymsNearbyResponseSuccess = (getApiGymsNearbyResponse200) & {
+export type getApiGymsNearbyResponse200ApplicationJson = {
+  data: GymDto[]
+  status: 200
+}
+
+export type getApiGymsNearbyResponse200TextJson = {
+  data: GymDto[]
+  status: 200
+}
+
+export type getApiGymsNearbyResponse400TextPlain = {
+  data: string
+  status: 400
+}
+
+export type getApiGymsNearbyResponse400ApplicationJson = {
+  data: string
+  status: 400
+}
+
+export type getApiGymsNearbyResponse400TextJson = {
+  data: string
+  status: 400
+}
+
+export type getApiGymsNearbyResponse401 = {
+  data: void
+  status: 401
+}
+
+export type getApiGymsNearbyResponseSuccess = (getApiGymsNearbyResponse200TextPlain | getApiGymsNearbyResponse200ApplicationJson | getApiGymsNearbyResponse200TextJson) & {
   headers: Headers;
 };
-;
+export type getApiGymsNearbyResponseError = (getApiGymsNearbyResponse400TextPlain | getApiGymsNearbyResponse400ApplicationJson | getApiGymsNearbyResponse400TextJson | getApiGymsNearbyResponse401) & {
+  headers: Headers;
+};
 
-export type getApiGymsNearbyResponse = (getApiGymsNearbyResponseSuccess)
+export type getApiGymsNearbyResponse = (getApiGymsNearbyResponseSuccess | getApiGymsNearbyResponseError)
 
 export const getGetApiGymsNearbyUrl = (params?: GetApiGymsNearbyParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -94,7 +127,7 @@ export const getGetApiGymsNearbyQueryKey = (params?: GetApiGymsNearbyParams,) =>
     }
 
 
-export const getGetApiGymsNearbyQueryOptions = <TData = Awaited<ReturnType<typeof getApiGymsNearby>>, TError = unknown>(params?: GetApiGymsNearbyParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiGymsNearby>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetApiGymsNearbyQueryOptions = <TData = Awaited<ReturnType<typeof getApiGymsNearby>>, TError = string | void>(params?: GetApiGymsNearbyParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiGymsNearby>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -113,10 +146,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetApiGymsNearbyQueryResult = NonNullable<Awaited<ReturnType<typeof getApiGymsNearby>>>
-export type GetApiGymsNearbyQueryError = unknown
+export type GetApiGymsNearbyQueryError = string | void
 
 
-export function useGetApiGymsNearby<TData = Awaited<ReturnType<typeof getApiGymsNearby>>, TError = unknown>(
+export function useGetApiGymsNearby<TData = Awaited<ReturnType<typeof getApiGymsNearby>>, TError = string | void>(
  params: undefined |  GetApiGymsNearbyParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiGymsNearby>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiGymsNearby>>,
@@ -126,7 +159,7 @@ export function useGetApiGymsNearby<TData = Awaited<ReturnType<typeof getApiGyms
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiGymsNearby<TData = Awaited<ReturnType<typeof getApiGymsNearby>>, TError = unknown>(
+export function useGetApiGymsNearby<TData = Awaited<ReturnType<typeof getApiGymsNearby>>, TError = string | void>(
  params?: GetApiGymsNearbyParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiGymsNearby>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiGymsNearby>>,
@@ -136,11 +169,11 @@ export function useGetApiGymsNearby<TData = Awaited<ReturnType<typeof getApiGyms
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiGymsNearby<TData = Awaited<ReturnType<typeof getApiGymsNearby>>, TError = unknown>(
+export function useGetApiGymsNearby<TData = Awaited<ReturnType<typeof getApiGymsNearby>>, TError = string | void>(
  params?: GetApiGymsNearbyParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiGymsNearby>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiGymsNearby<TData = Awaited<ReturnType<typeof getApiGymsNearby>>, TError = unknown>(
+export function useGetApiGymsNearby<TData = Awaited<ReturnType<typeof getApiGymsNearby>>, TError = string | void>(
  params?: GetApiGymsNearbyParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiGymsNearby>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {

@@ -25,9 +25,14 @@ import type {
 
 import type {
   AddNutritionEntryRequest,
+  FoodNutritionDto,
+  FoodSearchResultDto,
   GetApiNutritionDiaryParams,
   GetApiNutritionFoodSpoonacularIdParams,
-  GetApiNutritionSearchParams
+  GetApiNutritionSearchParams,
+  NutritionEntryDto,
+  ProblemDetails,
+  ValidationProblemDetails
 } from '../model';
 
 import { apiFetch } from '../../client';
@@ -72,17 +77,49 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export type getApiNutritionSearchResponse200 = {
-  data: void
+export type getApiNutritionSearchResponse200TextPlain = {
+  data: FoodSearchResultDto[]
   status: 200
 }
 
-export type getApiNutritionSearchResponseSuccess = (getApiNutritionSearchResponse200) & {
+export type getApiNutritionSearchResponse200ApplicationJson = {
+  data: FoodSearchResultDto[]
+  status: 200
+}
+
+export type getApiNutritionSearchResponse200TextJson = {
+  data: FoodSearchResultDto[]
+  status: 200
+}
+
+export type getApiNutritionSearchResponse400TextPlain = {
+  data: string
+  status: 400
+}
+
+export type getApiNutritionSearchResponse400ApplicationJson = {
+  data: string
+  status: 400
+}
+
+export type getApiNutritionSearchResponse400TextJson = {
+  data: string
+  status: 400
+}
+
+export type getApiNutritionSearchResponse401 = {
+  data: void
+  status: 401
+}
+
+export type getApiNutritionSearchResponseSuccess = (getApiNutritionSearchResponse200TextPlain | getApiNutritionSearchResponse200ApplicationJson | getApiNutritionSearchResponse200TextJson) & {
   headers: Headers;
 };
-;
+export type getApiNutritionSearchResponseError = (getApiNutritionSearchResponse400TextPlain | getApiNutritionSearchResponse400ApplicationJson | getApiNutritionSearchResponse400TextJson | getApiNutritionSearchResponse401) & {
+  headers: Headers;
+};
 
-export type getApiNutritionSearchResponse = (getApiNutritionSearchResponseSuccess)
+export type getApiNutritionSearchResponse = (getApiNutritionSearchResponseSuccess | getApiNutritionSearchResponseError)
 
 export const getGetApiNutritionSearchUrl = (params?: GetApiNutritionSearchParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -121,7 +158,7 @@ export const getGetApiNutritionSearchQueryKey = (params?: GetApiNutritionSearchP
     }
 
 
-export const getGetApiNutritionSearchQueryOptions = <TData = Awaited<ReturnType<typeof getApiNutritionSearch>>, TError = unknown>(params?: GetApiNutritionSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiNutritionSearch>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetApiNutritionSearchQueryOptions = <TData = Awaited<ReturnType<typeof getApiNutritionSearch>>, TError = string | void>(params?: GetApiNutritionSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiNutritionSearch>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -140,10 +177,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetApiNutritionSearchQueryResult = NonNullable<Awaited<ReturnType<typeof getApiNutritionSearch>>>
-export type GetApiNutritionSearchQueryError = unknown
+export type GetApiNutritionSearchQueryError = string | void
 
 
-export function useGetApiNutritionSearch<TData = Awaited<ReturnType<typeof getApiNutritionSearch>>, TError = unknown>(
+export function useGetApiNutritionSearch<TData = Awaited<ReturnType<typeof getApiNutritionSearch>>, TError = string | void>(
  params: undefined |  GetApiNutritionSearchParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiNutritionSearch>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiNutritionSearch>>,
@@ -153,7 +190,7 @@ export function useGetApiNutritionSearch<TData = Awaited<ReturnType<typeof getAp
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiNutritionSearch<TData = Awaited<ReturnType<typeof getApiNutritionSearch>>, TError = unknown>(
+export function useGetApiNutritionSearch<TData = Awaited<ReturnType<typeof getApiNutritionSearch>>, TError = string | void>(
  params?: GetApiNutritionSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiNutritionSearch>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiNutritionSearch>>,
@@ -163,11 +200,11 @@ export function useGetApiNutritionSearch<TData = Awaited<ReturnType<typeof getAp
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiNutritionSearch<TData = Awaited<ReturnType<typeof getApiNutritionSearch>>, TError = unknown>(
+export function useGetApiNutritionSearch<TData = Awaited<ReturnType<typeof getApiNutritionSearch>>, TError = string | void>(
  params?: GetApiNutritionSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiNutritionSearch>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiNutritionSearch<TData = Awaited<ReturnType<typeof getApiNutritionSearch>>, TError = unknown>(
+export function useGetApiNutritionSearch<TData = Awaited<ReturnType<typeof getApiNutritionSearch>>, TError = string | void>(
  params?: GetApiNutritionSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiNutritionSearch>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -184,17 +221,49 @@ export function useGetApiNutritionSearch<TData = Awaited<ReturnType<typeof getAp
 
 
 
-export type getApiNutritionFoodSpoonacularIdResponse200 = {
-  data: void
+export type getApiNutritionFoodSpoonacularIdResponse200TextPlain = {
+  data: FoodNutritionDto
   status: 200
 }
 
-export type getApiNutritionFoodSpoonacularIdResponseSuccess = (getApiNutritionFoodSpoonacularIdResponse200) & {
+export type getApiNutritionFoodSpoonacularIdResponse200ApplicationJson = {
+  data: FoodNutritionDto
+  status: 200
+}
+
+export type getApiNutritionFoodSpoonacularIdResponse200TextJson = {
+  data: FoodNutritionDto
+  status: 200
+}
+
+export type getApiNutritionFoodSpoonacularIdResponse401 = {
+  data: void
+  status: 401
+}
+
+export type getApiNutritionFoodSpoonacularIdResponse404TextPlain = {
+  data: ProblemDetails
+  status: 404
+}
+
+export type getApiNutritionFoodSpoonacularIdResponse404ApplicationJson = {
+  data: ProblemDetails
+  status: 404
+}
+
+export type getApiNutritionFoodSpoonacularIdResponse404TextJson = {
+  data: ProblemDetails
+  status: 404
+}
+
+export type getApiNutritionFoodSpoonacularIdResponseSuccess = (getApiNutritionFoodSpoonacularIdResponse200TextPlain | getApiNutritionFoodSpoonacularIdResponse200ApplicationJson | getApiNutritionFoodSpoonacularIdResponse200TextJson) & {
   headers: Headers;
 };
-;
+export type getApiNutritionFoodSpoonacularIdResponseError = (getApiNutritionFoodSpoonacularIdResponse401 | getApiNutritionFoodSpoonacularIdResponse404TextPlain | getApiNutritionFoodSpoonacularIdResponse404ApplicationJson | getApiNutritionFoodSpoonacularIdResponse404TextJson) & {
+  headers: Headers;
+};
 
-export type getApiNutritionFoodSpoonacularIdResponse = (getApiNutritionFoodSpoonacularIdResponseSuccess)
+export type getApiNutritionFoodSpoonacularIdResponse = (getApiNutritionFoodSpoonacularIdResponseSuccess | getApiNutritionFoodSpoonacularIdResponseError)
 
 export const getGetApiNutritionFoodSpoonacularIdUrl = (spoonacularId: number,
     params?: GetApiNutritionFoodSpoonacularIdParams,) => {
@@ -236,7 +305,7 @@ export const getGetApiNutritionFoodSpoonacularIdQueryKey = (spoonacularId: numbe
     }
 
 
-export const getGetApiNutritionFoodSpoonacularIdQueryOptions = <TData = Awaited<ReturnType<typeof getApiNutritionFoodSpoonacularId>>, TError = unknown>(spoonacularId: number,
+export const getGetApiNutritionFoodSpoonacularIdQueryOptions = <TData = Awaited<ReturnType<typeof getApiNutritionFoodSpoonacularId>>, TError = void | ProblemDetails>(spoonacularId: number,
     params?: GetApiNutritionFoodSpoonacularIdParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiNutritionFoodSpoonacularId>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
@@ -256,10 +325,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetApiNutritionFoodSpoonacularIdQueryResult = NonNullable<Awaited<ReturnType<typeof getApiNutritionFoodSpoonacularId>>>
-export type GetApiNutritionFoodSpoonacularIdQueryError = unknown
+export type GetApiNutritionFoodSpoonacularIdQueryError = void | ProblemDetails
 
 
-export function useGetApiNutritionFoodSpoonacularId<TData = Awaited<ReturnType<typeof getApiNutritionFoodSpoonacularId>>, TError = unknown>(
+export function useGetApiNutritionFoodSpoonacularId<TData = Awaited<ReturnType<typeof getApiNutritionFoodSpoonacularId>>, TError = void | ProblemDetails>(
  spoonacularId: number,
     params: undefined |  GetApiNutritionFoodSpoonacularIdParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiNutritionFoodSpoonacularId>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -270,7 +339,7 @@ export function useGetApiNutritionFoodSpoonacularId<TData = Awaited<ReturnType<t
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiNutritionFoodSpoonacularId<TData = Awaited<ReturnType<typeof getApiNutritionFoodSpoonacularId>>, TError = unknown>(
+export function useGetApiNutritionFoodSpoonacularId<TData = Awaited<ReturnType<typeof getApiNutritionFoodSpoonacularId>>, TError = void | ProblemDetails>(
  spoonacularId: number,
     params?: GetApiNutritionFoodSpoonacularIdParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiNutritionFoodSpoonacularId>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -281,12 +350,12 @@ export function useGetApiNutritionFoodSpoonacularId<TData = Awaited<ReturnType<t
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiNutritionFoodSpoonacularId<TData = Awaited<ReturnType<typeof getApiNutritionFoodSpoonacularId>>, TError = unknown>(
+export function useGetApiNutritionFoodSpoonacularId<TData = Awaited<ReturnType<typeof getApiNutritionFoodSpoonacularId>>, TError = void | ProblemDetails>(
  spoonacularId: number,
     params?: GetApiNutritionFoodSpoonacularIdParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiNutritionFoodSpoonacularId>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiNutritionFoodSpoonacularId<TData = Awaited<ReturnType<typeof getApiNutritionFoodSpoonacularId>>, TError = unknown>(
+export function useGetApiNutritionFoodSpoonacularId<TData = Awaited<ReturnType<typeof getApiNutritionFoodSpoonacularId>>, TError = void | ProblemDetails>(
  spoonacularId: number,
     params?: GetApiNutritionFoodSpoonacularIdParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiNutritionFoodSpoonacularId>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
@@ -304,17 +373,34 @@ export function useGetApiNutritionFoodSpoonacularId<TData = Awaited<ReturnType<t
 
 
 
-export type getApiNutritionDiaryResponse200 = {
-  data: void
+export type getApiNutritionDiaryResponse200TextPlain = {
+  data: NutritionEntryDto[]
   status: 200
 }
 
-export type getApiNutritionDiaryResponseSuccess = (getApiNutritionDiaryResponse200) & {
+export type getApiNutritionDiaryResponse200ApplicationJson = {
+  data: NutritionEntryDto[]
+  status: 200
+}
+
+export type getApiNutritionDiaryResponse200TextJson = {
+  data: NutritionEntryDto[]
+  status: 200
+}
+
+export type getApiNutritionDiaryResponse401 = {
+  data: void
+  status: 401
+}
+
+export type getApiNutritionDiaryResponseSuccess = (getApiNutritionDiaryResponse200TextPlain | getApiNutritionDiaryResponse200ApplicationJson | getApiNutritionDiaryResponse200TextJson) & {
   headers: Headers;
 };
-;
+export type getApiNutritionDiaryResponseError = (getApiNutritionDiaryResponse401) & {
+  headers: Headers;
+};
 
-export type getApiNutritionDiaryResponse = (getApiNutritionDiaryResponseSuccess)
+export type getApiNutritionDiaryResponse = (getApiNutritionDiaryResponseSuccess | getApiNutritionDiaryResponseError)
 
 export const getGetApiNutritionDiaryUrl = (params?: GetApiNutritionDiaryParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -353,7 +439,7 @@ export const getGetApiNutritionDiaryQueryKey = (params?: GetApiNutritionDiaryPar
     }
 
 
-export const getGetApiNutritionDiaryQueryOptions = <TData = Awaited<ReturnType<typeof getApiNutritionDiary>>, TError = unknown>(params?: GetApiNutritionDiaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiNutritionDiary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetApiNutritionDiaryQueryOptions = <TData = Awaited<ReturnType<typeof getApiNutritionDiary>>, TError = void>(params?: GetApiNutritionDiaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiNutritionDiary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -372,10 +458,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetApiNutritionDiaryQueryResult = NonNullable<Awaited<ReturnType<typeof getApiNutritionDiary>>>
-export type GetApiNutritionDiaryQueryError = unknown
+export type GetApiNutritionDiaryQueryError = void
 
 
-export function useGetApiNutritionDiary<TData = Awaited<ReturnType<typeof getApiNutritionDiary>>, TError = unknown>(
+export function useGetApiNutritionDiary<TData = Awaited<ReturnType<typeof getApiNutritionDiary>>, TError = void>(
  params: undefined |  GetApiNutritionDiaryParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiNutritionDiary>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiNutritionDiary>>,
@@ -385,7 +471,7 @@ export function useGetApiNutritionDiary<TData = Awaited<ReturnType<typeof getApi
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiNutritionDiary<TData = Awaited<ReturnType<typeof getApiNutritionDiary>>, TError = unknown>(
+export function useGetApiNutritionDiary<TData = Awaited<ReturnType<typeof getApiNutritionDiary>>, TError = void>(
  params?: GetApiNutritionDiaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiNutritionDiary>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiNutritionDiary>>,
@@ -395,11 +481,11 @@ export function useGetApiNutritionDiary<TData = Awaited<ReturnType<typeof getApi
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiNutritionDiary<TData = Awaited<ReturnType<typeof getApiNutritionDiary>>, TError = unknown>(
+export function useGetApiNutritionDiary<TData = Awaited<ReturnType<typeof getApiNutritionDiary>>, TError = void>(
  params?: GetApiNutritionDiaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiNutritionDiary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiNutritionDiary<TData = Awaited<ReturnType<typeof getApiNutritionDiary>>, TError = unknown>(
+export function useGetApiNutritionDiary<TData = Awaited<ReturnType<typeof getApiNutritionDiary>>, TError = void>(
  params?: GetApiNutritionDiaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiNutritionDiary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -416,17 +502,49 @@ export function useGetApiNutritionDiary<TData = Awaited<ReturnType<typeof getApi
 
 
 
-export type postApiNutritionDiaryResponse200 = {
-  data: void
-  status: 200
+export type postApiNutritionDiaryResponse201TextPlain = {
+  data: NutritionEntryDto
+  status: 201
 }
 
-export type postApiNutritionDiaryResponseSuccess = (postApiNutritionDiaryResponse200) & {
+export type postApiNutritionDiaryResponse201ApplicationJson = {
+  data: NutritionEntryDto
+  status: 201
+}
+
+export type postApiNutritionDiaryResponse201TextJson = {
+  data: NutritionEntryDto
+  status: 201
+}
+
+export type postApiNutritionDiaryResponse400TextPlain = {
+  data: ValidationProblemDetails
+  status: 400
+}
+
+export type postApiNutritionDiaryResponse400ApplicationJson = {
+  data: ValidationProblemDetails
+  status: 400
+}
+
+export type postApiNutritionDiaryResponse400TextJson = {
+  data: ValidationProblemDetails
+  status: 400
+}
+
+export type postApiNutritionDiaryResponse401 = {
+  data: void
+  status: 401
+}
+
+export type postApiNutritionDiaryResponseSuccess = (postApiNutritionDiaryResponse201TextPlain | postApiNutritionDiaryResponse201ApplicationJson | postApiNutritionDiaryResponse201TextJson) & {
   headers: Headers;
 };
-;
+export type postApiNutritionDiaryResponseError = (postApiNutritionDiaryResponse400TextPlain | postApiNutritionDiaryResponse400ApplicationJson | postApiNutritionDiaryResponse400TextJson | postApiNutritionDiaryResponse401) & {
+  headers: Headers;
+};
 
-export type postApiNutritionDiaryResponse = (postApiNutritionDiaryResponseSuccess)
+export type postApiNutritionDiaryResponse = (postApiNutritionDiaryResponseSuccess | postApiNutritionDiaryResponseError)
 
 export const getPostApiNutritionDiaryUrl = () => {
 
@@ -453,7 +571,7 @@ export const postApiNutritionDiary = async (addNutritionEntryRequest?: AddNutrit
 
 export const getPostApiNutritionDiaryMutationKey = () => ['postApiNutritionDiary'] as const;
 
-export const getPostApiNutritionDiaryMutationOptions = <TError = unknown,
+export const getPostApiNutritionDiaryMutationOptions = <TError = ValidationProblemDetails | void,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiNutritionDiary>>, TError,PostApiNutritionDiaryMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof postApiNutritionDiary>>, TError,PostApiNutritionDiaryMutationVariables, TContext> => {
 
@@ -482,10 +600,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type PostApiNutritionDiaryMutationResult = NonNullable<Awaited<ReturnType<typeof postApiNutritionDiary>>>
     export type PostApiNutritionDiaryMutationBody = AddNutritionEntryRequest | undefined
-    export type PostApiNutritionDiaryMutationError = unknown
+    export type PostApiNutritionDiaryMutationError = ValidationProblemDetails | void
     export type PostApiNutritionDiaryMutationVariables = {data?: AddNutritionEntryRequest}
 
-    export const usePostApiNutritionDiary = <TError = unknown,
+    export const usePostApiNutritionDiary = <TError = ValidationProblemDetails | void,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiNutritionDiary>>, TError,PostApiNutritionDiaryMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof postApiNutritionDiary>>,
@@ -495,17 +613,39 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getPostApiNutritionDiaryMutationOptions(options), queryClient);
     }
-    export type deleteApiNutritionDiaryIdResponse200 = {
+    export type deleteApiNutritionDiaryIdResponse204 = {
   data: void
-  status: 200
+  status: 204
 }
 
-export type deleteApiNutritionDiaryIdResponseSuccess = (deleteApiNutritionDiaryIdResponse200) & {
+export type deleteApiNutritionDiaryIdResponse401 = {
+  data: void
+  status: 401
+}
+
+export type deleteApiNutritionDiaryIdResponse404TextPlain = {
+  data: ProblemDetails
+  status: 404
+}
+
+export type deleteApiNutritionDiaryIdResponse404ApplicationJson = {
+  data: ProblemDetails
+  status: 404
+}
+
+export type deleteApiNutritionDiaryIdResponse404TextJson = {
+  data: ProblemDetails
+  status: 404
+}
+
+export type deleteApiNutritionDiaryIdResponseSuccess = (deleteApiNutritionDiaryIdResponse204) & {
   headers: Headers;
 };
-;
+export type deleteApiNutritionDiaryIdResponseError = (deleteApiNutritionDiaryIdResponse401 | deleteApiNutritionDiaryIdResponse404TextPlain | deleteApiNutritionDiaryIdResponse404ApplicationJson | deleteApiNutritionDiaryIdResponse404TextJson) & {
+  headers: Headers;
+};
 
-export type deleteApiNutritionDiaryIdResponse = (deleteApiNutritionDiaryIdResponseSuccess)
+export type deleteApiNutritionDiaryIdResponse = (deleteApiNutritionDiaryIdResponseSuccess | deleteApiNutritionDiaryIdResponseError)
 
 export const getDeleteApiNutritionDiaryIdUrl = (id: string,) => {
 
@@ -532,7 +672,7 @@ export const deleteApiNutritionDiaryId = async (id: string, options?: Parameters
 
 export const getDeleteApiNutritionDiaryIdMutationKey = () => ['deleteApiNutritionDiaryId'] as const;
 
-export const getDeleteApiNutritionDiaryIdMutationOptions = <TError = unknown,
+export const getDeleteApiNutritionDiaryIdMutationOptions = <TError = void | ProblemDetails,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiNutritionDiaryId>>, TError,DeleteApiNutritionDiaryIdMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteApiNutritionDiaryId>>, TError,DeleteApiNutritionDiaryIdMutationVariables, TContext> => {
 
@@ -561,10 +701,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type DeleteApiNutritionDiaryIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteApiNutritionDiaryId>>>
 
-    export type DeleteApiNutritionDiaryIdMutationError = unknown
+    export type DeleteApiNutritionDiaryIdMutationError = void | ProblemDetails
     export type DeleteApiNutritionDiaryIdMutationVariables = {id: string}
 
-    export const useDeleteApiNutritionDiaryId = <TError = unknown,
+    export const useDeleteApiNutritionDiaryId = <TError = void | ProblemDetails,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiNutritionDiaryId>>, TError,DeleteApiNutritionDiaryIdMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deleteApiNutritionDiaryId>>,

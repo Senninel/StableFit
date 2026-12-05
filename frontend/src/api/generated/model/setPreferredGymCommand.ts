@@ -6,8 +6,7 @@
  */
 
 export interface SetPreferredGymCommand {
-  /** @nullable */
-  name: string | null;
+  name: string;
   /** @nullable */
   address?: string | null;
   latitude: number;

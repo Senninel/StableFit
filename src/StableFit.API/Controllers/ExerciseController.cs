@@ -2,12 +2,17 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StableFit.Application.Exercise.Commands.AnalyzeExercise;
+using StableFit.Application.Exercise.DTOs;
 
 namespace StableFit.API.Controllers;
 
 [ApiController]
+// Untyped error responses (the JWT challenge 401) have an empty body; [ApiController] would
+// otherwise document them as ProblemDetails. Typed ones keep their declared type.
+[ProducesErrorResponseType(typeof(void))]
 [Route("api/exercise")]
 [Authorize]
+[ProducesResponseType(StatusCodes.Status401Unauthorized)] // JWT challenge: empty body
 public sealed class ExerciseController : ControllerBase
 {
     private readonly ISender _sender;
@@ -20,7 +25,9 @@ public sealed class ExerciseController : ControllerBase
     [HttpPost("analyze")]
     [RequestSizeLimit(100 * 1024 * 1024)]
     [RequestFormLimits(MultipartBodyLengthLimit = 100 * 1024 * 1024)]
-    public async Task<IActionResult> Analyze(
+    [ProducesResponseType<ExerciseAnalysisDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<ExerciseAnalysisDto>> Analyze(
         IFormFile file,
         [FromForm] string exerciseType,
         CancellationToken ct)

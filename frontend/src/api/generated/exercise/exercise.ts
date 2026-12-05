@@ -15,7 +15,9 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  PostApiExerciseAnalyzeBody
+  ExerciseAnalysisDto,
+  PostApiExerciseAnalyzeBody,
+  ValidationProblemDetails
 } from '../model';
 
 import { apiFetch } from '../../client';
@@ -25,17 +27,49 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 
-export type postApiExerciseAnalyzeResponse200 = {
-  data: void
+export type postApiExerciseAnalyzeResponse200TextPlain = {
+  data: ExerciseAnalysisDto
   status: 200
 }
 
-export type postApiExerciseAnalyzeResponseSuccess = (postApiExerciseAnalyzeResponse200) & {
+export type postApiExerciseAnalyzeResponse200ApplicationJson = {
+  data: ExerciseAnalysisDto
+  status: 200
+}
+
+export type postApiExerciseAnalyzeResponse200TextJson = {
+  data: ExerciseAnalysisDto
+  status: 200
+}
+
+export type postApiExerciseAnalyzeResponse400TextPlain = {
+  data: ValidationProblemDetails
+  status: 400
+}
+
+export type postApiExerciseAnalyzeResponse400ApplicationJson = {
+  data: ValidationProblemDetails
+  status: 400
+}
+
+export type postApiExerciseAnalyzeResponse400TextJson = {
+  data: ValidationProblemDetails
+  status: 400
+}
+
+export type postApiExerciseAnalyzeResponse401 = {
+  data: void
+  status: 401
+}
+
+export type postApiExerciseAnalyzeResponseSuccess = (postApiExerciseAnalyzeResponse200TextPlain | postApiExerciseAnalyzeResponse200ApplicationJson | postApiExerciseAnalyzeResponse200TextJson) & {
   headers: Headers;
 };
-;
+export type postApiExerciseAnalyzeResponseError = (postApiExerciseAnalyzeResponse400TextPlain | postApiExerciseAnalyzeResponse400ApplicationJson | postApiExerciseAnalyzeResponse400TextJson | postApiExerciseAnalyzeResponse401) & {
+  headers: Headers;
+};
 
-export type postApiExerciseAnalyzeResponse = (postApiExerciseAnalyzeResponseSuccess)
+export type postApiExerciseAnalyzeResponse = (postApiExerciseAnalyzeResponseSuccess | postApiExerciseAnalyzeResponseError)
 
 export const getPostApiExerciseAnalyzeUrl = () => {
 
@@ -78,7 +112,7 @@ return formData;
 
 export const getPostApiExerciseAnalyzeMutationKey = () => ['postApiExerciseAnalyze'] as const;
 
-export const getPostApiExerciseAnalyzeMutationOptions = <TError = unknown,
+export const getPostApiExerciseAnalyzeMutationOptions = <TError = ValidationProblemDetails | void,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiExerciseAnalyze>>, TError,PostApiExerciseAnalyzeMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof postApiExerciseAnalyze>>, TError,PostApiExerciseAnalyzeMutationVariables, TContext> => {
 
@@ -107,10 +141,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type PostApiExerciseAnalyzeMutationResult = NonNullable<Awaited<ReturnType<typeof postApiExerciseAnalyze>>>
     export type PostApiExerciseAnalyzeMutationBody = PostApiExerciseAnalyzeBody | undefined
-    export type PostApiExerciseAnalyzeMutationError = unknown
+    export type PostApiExerciseAnalyzeMutationError = ValidationProblemDetails | void
     export type PostApiExerciseAnalyzeMutationVariables = {data?: PostApiExerciseAnalyzeBody}
 
-    export const usePostApiExerciseAnalyze = <TError = unknown,
+    export const usePostApiExerciseAnalyze = <TError = ValidationProblemDetails | void,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiExerciseAnalyze>>, TError,PostApiExerciseAnalyzeMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof postApiExerciseAnalyze>>,
