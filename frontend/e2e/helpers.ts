@@ -12,8 +12,16 @@ export interface TestUser {
 /**
  * Sets the project's theme before every test and fails a test on unexpected console errors.
  * Expected: the browser logs failed requests (401 from /me on guest pages, the deliberate
- * wrong-password 401, the 409 duplicate, aborted requests). Anything else is a real error.
+ * wrong-password 401, the 404 "no profile yet", the 409 duplicate, aborted requests).
+ * Anything else is a real error.
  */
+let allowed: RegExp[] = []
+
+/** Lets the current test log a console error it causes on purpose (e.g. a mocked 500). */
+export function allowConsoleError(pattern: RegExp) {
+  allowed.push(pattern)
+}
+
 export function installConsoleGuard() {
   let consoleErrors: string[] = []
 
@@ -21,6 +29,7 @@ export function installConsoleGuard() {
     const theme = testInfo.project.metadata.theme as string
     await page.addInitScript((t) => localStorage.setItem('sf-theme', t), theme)
     consoleErrors = []
+    allowed = []
     page.on('console', (msg) => {
       if (msg.type() === 'error') consoleErrors.push(msg.text())
     })
@@ -30,8 +39,9 @@ export function installConsoleGuard() {
   test.afterEach(() => {
     const unexpected = consoleErrors.filter(
       (e) =>
-        !/Failed to load resource: the server responded with a status of (401|409)/.test(e) &&
-        !/net::ERR_FAILED|ERR_ABORTED/.test(e),
+        !/Failed to load resource: the server responded with a status of (401|404|409)/.test(e) &&
+        !/net::ERR_FAILED|ERR_ABORTED/.test(e) &&
+        !allowed.some((re) => re.test(e)),
     )
     expect(unexpected, unexpected.join('\n')).toEqual([])
   })
@@ -79,4 +89,33 @@ export async function signIn(page: Page, user: TestUser) {
     data: { email: user.email, password: user.password },
   })
   expect(res.status()).toBe(200)
+}
+
+/** Creates the fitness profile through the API (needs a signed-in context), so the user skips onboarding. */
+export async function createProfile(page: Page, user: TestUser) {
+  const res = await page.request.post(`${API}/api/user-profiles`, {
+    data: { username: user.username, email: user.email, name: 'Ana Pop' },
+  })
+  expect(res.status()).toBe(201)
+  const put = await page.request.put(`${API}/api/user-profiles/me`, {
+    data: {
+      goal: 1,
+      biologicalSex: 1,
+      ageYears: 28,
+      heightCm: 168,
+      weightKg: 61.5,
+      dailyCalorieTarget: 2100,
+      scheduleDays: [1, 3, 5],
+      bio: 'Antrenez forta de trei ori pe saptamana.',
+    },
+  })
+  expect(put.status()).toBe(204)
+}
+
+/** A signed-in user with a profile: lands on home, not onboarding. */
+export async function createUserWithProfile(page: Page): Promise<TestUser> {
+  const user = await createUser(page)
+  await signIn(page, user)
+  await createProfile(page, user)
+  return user
 }

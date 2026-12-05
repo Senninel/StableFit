@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { checkLayout, createUser, installConsoleGuard, shot, signIn } from './helpers.ts'
+import { checkLayout, createUserWithProfile, installConsoleGuard, shot } from './helpers.ts'
 
 installConsoleGuard()
 
@@ -8,8 +8,7 @@ test('navigation: tab bar on phones, sidebar on desktop, account menu, placehold
   page,
 }, testInfo) => {
   const mobile = testInfo.project.name.startsWith('mobile')
-  const user = await createUser(page)
-  await signIn(page, user)
+  const user = await createUserWithProfile(page)
 
   await page.goto('/')
   await expect(page.getByRole('heading', { name: `Salut, ${user.username}` })).toBeVisible()

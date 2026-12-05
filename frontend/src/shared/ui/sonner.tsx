@@ -33,7 +33,13 @@ function Toaster(props: ToasterProps) {
           '--border-radius': 'var(--radius)',
         } as CSSProperties
       }
-      toastOptions={{ classNames: { toast: 'cn-toast' } }}
+      toastOptions={{
+        classNames: {
+          toast: 'cn-toast',
+          // Sonner draws a 24px action button ("Anuleaza"); touch targets need 44px.
+          actionButton: 'h-11! rounded-lg! px-3! text-sm! font-medium!',
+        },
+      }}
       {...props}
     />
   )

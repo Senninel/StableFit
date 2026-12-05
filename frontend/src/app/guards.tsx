@@ -6,6 +6,7 @@ import { isApiError } from '@/api/client'
 import { ErrorState } from '@/shared/components/ErrorState'
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { isLoggedOutState } from '@/shared/hooks/useLogout'
+import { isMissingProfile, useMyProfile } from '@/shared/hooks/useMyProfile'
 import { Skeleton } from '@/shared/ui/skeleton'
 
 /** Shaped like AppLayout + a page header, so the shell doesn't jump when the session resolves. */
@@ -52,6 +53,30 @@ export function RequireAuth() {
         <ErrorState
           message="Nu am putut verifica sesiunea. Verifica conexiunea si incearca din nou."
           onRetry={() => void me.refetch()}
+        />
+      </div>
+    )
+  }
+
+  return <Outlet />
+}
+
+/**
+ * The app shell needs a fitness profile. A user without one (404) goes to /onboarding, whether
+ * they arrive from login, register, a refresh or a deep link.
+ */
+export function RequireProfile() {
+  const profile = useMyProfile()
+
+  if (profile.isPending) return <PageSkeleton />
+
+  if (profile.isError) {
+    if (isMissingProfile(profile.error)) return <Navigate to="/onboarding" replace />
+    return (
+      <div className="mx-auto w-full max-w-md p-4 pt-16">
+        <ErrorState
+          message="Nu am putut incarca profilul. Verifica conexiunea si incearca din nou."
+          onRetry={() => void profile.refetch()}
         />
       </div>
     )

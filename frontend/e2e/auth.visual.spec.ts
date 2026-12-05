@@ -1,6 +1,15 @@
 import { expect, test } from '@playwright/test'
 
-import { API, checkLayout, createUser, shot, unique, installConsoleGuard } from './helpers.ts'
+import {
+  API,
+  checkLayout,
+  createProfile,
+  createUser,
+  installConsoleGuard,
+  shot,
+  signIn,
+  unique,
+} from './helpers.ts'
 
 installConsoleGuard()
 
@@ -61,15 +70,23 @@ test('register: empty, client errors, duplicate email (409)', async ({ page }) =
   await shot(page, 'register-3-duplicate-email')
 })
 
-test('register success lands on home; logout returns to login', async ({ page }) => {
+test('register success goes to onboarding; with a profile, home; logout returns to login', async ({
+  page,
+}) => {
   const name = unique()
   await page.goto('/register')
   await page.getByLabel('Nume de utilizator', { exact: true }).fill(name)
   await page.getByLabel('Email', { exact: true }).fill(`${name}@exemplu.ro`)
   await page.getByLabel('Parola', { exact: true }).fill('parola123')
   await page.getByRole('button', { name: 'Creeaza contul' }).click()
-  await expect(page.getByRole('heading', { name: `Salut, ${name}` })).toBeVisible()
+  // A new account has no fitness profile yet.
+  await expect(page).toHaveURL(/\/onboarding$/)
+  await expect(page.getByText('Pas 1 din 4')).toBeVisible()
   await expect(page.getByText('Cont creat. Bine ai venit!')).toBeVisible()
+
+  await createProfile(page, { username: name, email: `${name}@exemplu.ro`, password: 'parola123' })
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: `Salut, ${name}` })).toBeVisible()
   await checkLayout(page)
   await shot(page, 'home-1-after-register')
 
@@ -104,6 +121,9 @@ test('logo on the auth pages links home (anonymous: back to login)', async ({ pa
 
 test('login success (real cookie round trip) and guest redirect', async ({ page }) => {
   const user = await createUser(page)
+  await signIn(page, user)
+  await createProfile(page, user)
+  await page.context().clearCookies()
 
   await page.goto('/')
   await expect(page).toHaveURL(/\/login\?redirect=%2F$/)
@@ -125,9 +145,8 @@ test('login success (real cookie round trip) and guest redirect', async ({ page 
 
 test('home: loading skeleton and error state', async ({ page }) => {
   const user = await createUser(page)
-  await page.request.post(`${API}/api/auth/login`, {
-    data: { email: user.email, password: user.password },
-  })
+  await signIn(page, user)
+  await createProfile(page, user)
 
   await page.route(`${API}/api/auth/me`, async (route) => {
     await new Promise((r) => setTimeout(r, 2000))

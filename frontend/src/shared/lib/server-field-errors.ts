@@ -8,10 +8,10 @@ export type ServerFieldErrors = Map<string, { value: unknown; message: string }>
  * and stays until the user changes that field's value. Without this, `mode: 'onTouched'`
  * re-runs the client schema on blur and silently clears the server's message.
  */
-export function withServerErrors<T extends FieldValues>(
-  resolver: Resolver<T>,
+export function withServerErrors<T extends FieldValues, TContext = unknown, TOutput = T>(
+  resolver: Resolver<T, TContext, TOutput>,
   serverErrors: ServerFieldErrors,
-): Resolver<T> {
+): Resolver<T, TContext, TOutput> {
   return async (values, context, options) => {
     const result = await resolver(values, context, options)
     const extra: Record<string, { type: string; message: string }> = {}
