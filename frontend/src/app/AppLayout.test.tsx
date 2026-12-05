@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
@@ -28,6 +28,9 @@ function renderShell(path = '/') {
         children: [
           { path: '/', element: <p>Pagina acasa</p> },
           { path: '/altceva', element: <p>Alta pagina</p> },
+          { path: '/nutrition', element: <p>Pagina nutritie</p> },
+          { path: '/profile', element: <p>Pagina profil</p> },
+          { path: '/gyms', element: <p>Pagina sala</p> },
         ],
       },
       { path: '/login', element: <p>Pagina login</p> },
@@ -76,5 +79,46 @@ describe('AppLayout', () => {
       expect.stringMatching(/\/api\/auth\/logout$/),
       expect.objectContaining({ method: 'POST', credentials: 'include' }),
     )
+  })
+
+  it('renders the tab bar (4 tabs) and the sidebar (6 links), marking the active page', () => {
+    renderShell('/nutrition')
+    const [sidebar, tabBar] = screen.getAllByRole('navigation', { name: 'Navigare principala' })
+    if (!sidebar || !tabBar) throw new Error('both navs expected')
+
+    expect(
+      within(tabBar)
+        .getAllByRole('link')
+        .map((a) => a.textContent),
+    ).toEqual(['Acasa', 'Antrenament', 'Nutritie', 'Parteneri'])
+    expect(
+      within(sidebar)
+        .getAllByRole('link')
+        .map((a) => a.textContent),
+    ).toEqual(['Acasa', 'Antrenament', 'Nutritie', 'Parteneri', 'Profil', 'Sala mea'])
+    expect(within(tabBar).getByRole('link', { name: 'Nutritie' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    // "/" is matched exactly, so Acasa is not active on other pages.
+    expect(within(tabBar).getByRole('link', { name: 'Acasa' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('navigates with a tab', async () => {
+    const { router } = renderShell('/nutrition')
+    const tabBar = screen.getAllByRole('navigation', { name: 'Navigare principala' })[1]
+    if (!tabBar) throw new Error('tab bar expected')
+    await userEvent.click(within(tabBar).getByRole('link', { name: 'Acasa' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+  })
+
+  it('account menu links to Profil and Sala mea above logout', async () => {
+    const { router } = renderShell()
+    await userEvent.click(await screen.findByRole('button', { name: 'Meniul contului, ana.pop' }))
+    const items = (await screen.findAllByRole('menuitem')).map((i) => i.textContent)
+    expect(items).toEqual(['Profil', 'Sala mea', 'Iesi din cont'])
+
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Sala mea' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/gyms'))
   })
 })

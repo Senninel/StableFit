@@ -1,4 +1,5 @@
 import { ChevronDownIcon, LogOutIcon, UserRoundIcon } from 'lucide-react'
+import { Link } from 'react-router'
 
 import { useCurrentUser } from '@/shared/hooks/useCurrentUser'
 import { useLogout } from '@/shared/hooks/useLogout'
@@ -13,7 +14,9 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu'
 
-/** Account menu in the app header: who is signed in, and logout. */
+import { ACCOUNT_ITEMS } from './navigation'
+
+/** Account menu in the app header: who is signed in, Profil and Sala mea, and logout. */
 export function UserMenu() {
   const { data: user } = useCurrentUser()
   const { logout, isPending } = useLogout()
@@ -42,6 +45,15 @@ export function UserMenu() {
             <span className="truncate text-base text-foreground">{user?.username}</span>
             <span className="truncate font-normal">{user?.email}</span>
           </DropdownMenuLabel>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          {ACCOUNT_ITEMS.map(({ to, label, icon: Icon }) => (
+            <DropdownMenuItem key={to} render={<Link to={to} />}>
+              <Icon aria-hidden="true" className="size-5" />
+              {label}
+            </DropdownMenuItem>
+          ))}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => void logout()} aria-busy={isPending}>

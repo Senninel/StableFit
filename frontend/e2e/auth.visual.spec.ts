@@ -1,59 +1,8 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
-const API = 'http://localhost:5225'
-const unique = () => `e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}`
+import { API, checkLayout, createUser, shot, unique, installConsoleGuard } from './helpers.ts'
 
-let consoleErrors: string[] = []
-
-test.beforeEach(async ({ page }, testInfo) => {
-  const theme = testInfo.project.metadata.theme as string
-  await page.addInitScript((t) => localStorage.setItem('sf-theme', t), theme)
-  consoleErrors = []
-  page.on('console', (msg) => {
-    if (msg.type() === 'error') consoleErrors.push(msg.text())
-  })
-  page.on('pageerror', (err) => consoleErrors.push(`pageerror: ${err.message}`))
-})
-
-test.afterEach(() => {
-  // Expected: the browser logs failed requests (401 from /me on guest pages, the deliberate
-  // wrong-password 401, the 409 duplicate, aborted requests). Anything else is a real error.
-  const unexpected = consoleErrors.filter(
-    (e) =>
-      !/Failed to load resource: the server responded with a status of (401|409)/.test(e) &&
-      !/net::ERR_FAILED|ERR_ABORTED/.test(e),
-  )
-  expect(unexpected, unexpected.join('\n')).toEqual([])
-})
-
-async function shot(page: Page, name: string) {
-  const project = test.info().project.name
-  await page.screenshot({ path: `e2e/screenshots/${project}/${name}.png`, fullPage: true })
-}
-
-async function checkLayout(page: Page) {
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  )
-  expect(overflow, 'horizontal scroll').toBeLessThanOrEqual(0)
-  const small = await page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>('button, a, input')]
-      .filter((el) => el.offsetParent !== null)
-      .map((el) => ({ el: el.outerHTML.slice(0, 80), r: el.getBoundingClientRect() }))
-      .filter(({ r }) => r.height < 44 || r.width < 44)
-      .map(({ el, r }) => `${el} ${r.width}x${r.height}`),
-  )
-  expect(small, 'touch targets under 44px').toEqual([])
-}
-
-async function createUser(page: Page) {
-  const name = unique()
-  const user = { username: name, email: `${name}@exemplu.ro`, password: 'parola123' }
-  const res = await page.request.post(`${API}/api/auth/register`, { data: user })
-  expect(res.status()).toBe(201)
-  await page.context().clearCookies() // registering via API set the cookie; start anonymous
-  return user
-}
+installConsoleGuard()
 
 test('login: empty, client errors, server error, busy', async ({ page }) => {
   await page.goto('/login')

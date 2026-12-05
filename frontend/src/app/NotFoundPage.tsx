@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 
-import { Button } from '@/shared/ui/button'
+import { buttonVariants } from '@/shared/ui/button'
 
 export default function NotFoundPage() {
   return (
@@ -9,7 +9,9 @@ export default function NotFoundPage() {
       <p className="text-base text-muted-foreground">
         Linkul poate fi gresit sau pagina a fost mutata.
       </p>
-      <Button render={<Link to="/" />}>Mergi la pagina principala</Button>
+      <Link to="/" className={buttonVariants()}>
+        Mergi la pagina principala
+      </Link>
     </main>
   )
 }

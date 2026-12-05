@@ -14,7 +14,7 @@ function PageSkeleton() {
     <div className="flex min-h-dvh flex-col" aria-busy="true">
       <span className="sr-only">Se incarca...</span>
       <div className="border-b border-border">
-        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-4 md:h-16 md:px-6">
+        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4 md:h-16 md:px-6">
           <Skeleton className="h-7 w-32" />
           <div className="flex gap-2">
             <Skeleton className="size-11 rounded-lg" />
@@ -22,7 +22,7 @@ function PageSkeleton() {
           </div>
         </div>
       </div>
-      <div className="mx-auto flex w-full max-w-5xl flex-col p-4 md:p-6">
+      <div className="mx-auto flex w-full max-w-6xl flex-col p-4 md:py-6 md:pr-6 md:pl-58">
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
           <div className="flex flex-col gap-2">
             <Skeleton className="h-9 w-48" />
