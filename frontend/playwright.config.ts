@@ -1,0 +1,39 @@
+import { defineConfig } from '@playwright/test'
+
+// Visual/state checks against the real dev stack: Vite on http://localhost:5173 and the API
+// from docker compose on http://localhost:5225. Screenshots land in e2e/screenshots (git-ignored).
+export default defineConfig({
+  testDir: 'e2e',
+  fullyParallel: false,
+  workers: 1,
+  reporter: 'list',
+  use: { baseURL: 'http://localhost:5173', locale: 'ro-RO' },
+  projects: [
+    {
+      name: 'mobile-dark',
+      use: { viewport: { width: 390, height: 844 }, colorScheme: 'dark' },
+      metadata: { theme: 'dark' },
+    },
+    {
+      name: 'mobile-light',
+      use: { viewport: { width: 390, height: 844 }, colorScheme: 'light' },
+      metadata: { theme: 'light' },
+    },
+    {
+      name: 'desktop-dark',
+      use: { viewport: { width: 1280, height: 800 }, colorScheme: 'dark' },
+      metadata: { theme: 'dark' },
+    },
+    {
+      name: 'desktop-light',
+      use: { viewport: { width: 1280, height: 800 }, colorScheme: 'light' },
+      metadata: { theme: 'light' },
+    },
+  ],
+  webServer: {
+    command: 'npm run dev',
+    url: 'http://localhost:5173',
+    reuseExistingServer: true,
+    timeout: 60_000,
+  },
+})
