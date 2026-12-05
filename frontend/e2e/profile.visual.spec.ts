@@ -222,6 +222,9 @@ test('profile: loads saved data, validates, saves, clears the gym with undo', as
   await page.getByLabel('Despre tine (optional)').fill('Caut partener pentru sala, dimineata.')
   await page.getByRole('button', { name: 'Salveaza profilul' }).click()
   await expect(page.getByText('Profil salvat.')).toBeVisible()
+  // Toast text uses text-sm (14px), not sonner's default 13px.
+  await expect(page.locator('[data-sonner-toast]').first()).toHaveCSS('font-size', '14px')
+  await expect(page.getByText('Profil salvat.')).toHaveCSS('font-size', '14px')
   await shot(page, 'profile-4-saved')
   expect(await getMyProfile(page)).toMatchObject({
     ageYears: 29,

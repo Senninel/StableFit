@@ -35,7 +35,8 @@ function Toaster(props: ToasterProps) {
       }
       toastOptions={{
         classNames: {
-          toast: 'cn-toast',
+          // Sonner sets 13px on the toast; the type scale stops at text-sm (14px).
+          toast: 'cn-toast text-sm!',
           // Sonner draws a 24px action button ("Anuleaza"); touch targets need 44px.
           actionButton: 'h-11! rounded-lg! px-3! text-sm! font-medium!',
         },
