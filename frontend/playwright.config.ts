@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test'
 
-// Visual/state checks against the real dev stack: Vite on http://localhost:5173, which proxies
+// Visual/state checks against the real dev stack: Vite on https://localhost:5173 (self-signed), which proxies
 // /api to the API from docker compose on http://localhost:5225. Screenshots land in e2e/screenshots (git-ignored).
 export default defineConfig({
   testDir: 'e2e',
@@ -9,7 +9,8 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: 'list',
-  use: { baseURL: 'http://localhost:5173', locale: 'ro-RO' },
+  // ignoreHTTPSErrors: the dev certificate is self-signed (vite.config.ts, basic-ssl).
+  use: { baseURL: 'https://localhost:5173', locale: 'ro-RO', ignoreHTTPSErrors: true },
   projects: [
     {
       name: 'mobile-dark',
@@ -34,7 +35,8 @@ export default defineConfig({
   ],
   webServer: {
     command: 'npm run dev',
-    url: 'http://localhost:5173',
+    url: 'https://localhost:5173',
+    ignoreHTTPSErrors: true,
     reuseExistingServer: true,
     timeout: 60_000,
   },

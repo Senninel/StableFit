@@ -2,7 +2,7 @@ import { expect, type Page, test } from '@playwright/test'
 
 // The app calls the API through the Vite proxy (same-origin), so API calls from the tests and
 // page.route patterns use the dev server's origin too. The proxy forwards to localhost:5225.
-export const API = 'http://localhost:5173'
+export const API = 'https://localhost:5173'
 export const unique = () => `e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}`
 
 export interface TestUser {
