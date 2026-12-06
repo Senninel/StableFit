@@ -1,17 +1,13 @@
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
-// Removes every account the e2e suite registers (emails `e2e-…@exemplu.ro`, see auth.visual.spec.ts),
+// Removes every account the e2e suite registers (emails `e2e-…@exemplu.ro`, see helpers.ts),
 // including leftovers from aborted runs. Runs psql inside the docker compose `postgres` service.
-// The suite registers accounts and creates their fitness profiles (no diary entries or matches).
-// user_profiles has no foreign key to AspNetUsers, so profiles go first (emails are stored
-// lowercased); every Identity table that references AspNetUsers has ON DELETE CASCADE.
+// Deleting the account is enough: user_profiles and every Identity table that references
+// AspNetUsers cascade on delete. The suite creates no diary entries or matches.
 const E2E_EMAIL_PATTERN = 'e2e-%@exemplu.ro'
 
-const SQL = [
-  `DELETE FROM user_profiles WHERE email LIKE '${E2E_EMAIL_PATTERN}';`,
-  `DELETE FROM "AspNetUsers" WHERE "Email" LIKE '${E2E_EMAIL_PATTERN}';`,
-].join(' ')
+const SQL = `DELETE FROM "AspNetUsers" WHERE "Email" LIKE '${E2E_EMAIL_PATTERN}';`
 
 export default function globalTeardown() {
   const repoRoot = fileURLToPath(new URL('../..', import.meta.url))

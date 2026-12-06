@@ -595,6 +595,16 @@ namespace StableFit.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
+
+            modelBuilder.Entity("StableFit.Domain.Entities.UserProfile", b =>
+                {
+                    b.HasOne("StableFit.Infrastructure.Identity.AppUser", null)
+                        .WithOne()
+                        .HasForeignKey("StableFit.Domain.Entities.UserProfile", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_profiles_users_user_id");
+                });
 #pragma warning restore 612, 618
         }
     }
