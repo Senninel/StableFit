@@ -132,8 +132,13 @@ test('sala mea: location on demand, sorted list, set with undo, Profil shows the
   // Set it again and check that Profil shows it too.
   await atletic.getByRole('button', { name: 'Seteaza ca sala mea' }).click()
   await expect(atletic.getByText('Sala ta')).toBeVisible()
-  // The first toast may still be on screen, so there can be two.
-  await expect(page.getByText('Sala ta a fost schimbata.').first()).toBeVisible()
+  // Only one live "schimbata" toast. The first one may still be playing its exit animation
+  // (sonner marks it data-removed="true"); its Anuleaza is ignored by the version check.
+  await expect(
+    page.locator('[data-sonner-toast][data-removed="false"]', {
+      hasText: 'Sala ta a fost schimbata.',
+    }),
+  ).toHaveCount(1)
   // In-app navigation (no reload), so Profil reads the cache that was invalidated.
   await page.getByRole('button', { name: /^Meniul contului/ }).click()
   await page.getByRole('menuitem', { name: 'Profil' }).click()
@@ -192,10 +197,9 @@ test('sala mea: search error with retry', async ({ page }) => {
   await expect(page.getByText('3 sali gasite in 2 km')).toBeVisible()
 })
 
-test('sala mea: location denied, then allowed', async ({ page }) => {
+test('sala mea: location denied', async ({ page }) => {
   await createUserWithProfile(page)
   await failLocation(page, 1)
-  await page.route(NEARBY, (route) => route.fulfill({ json: GYMS }))
 
   await page.goto('/sala-mea')
   await page.getByRole('button', { name: 'Foloseste locatia mea' }).click()

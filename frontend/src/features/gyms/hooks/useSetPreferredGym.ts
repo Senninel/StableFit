@@ -54,6 +54,9 @@ export function useSetPreferredGym() {
   const [pendingGym, setPendingGym] = useState<GymDto | null>(null)
   // A ref, not state: a second tap in the same render must already see the first one.
   const busy = useRef(false)
+  // Counts changes. Only the newest change's toast may undo: an older "Anuleaza" would
+  // restore a gym from before a later change and silently overwrite it.
+  const version = useRef(0)
 
   /** The cache holds orval's raw response; patch the DTO inside it. */
   const patchCache = (gym: SavedGym | null) => {
@@ -112,9 +115,18 @@ export function useSetPreferredGym() {
       toast.error('Nu am putut salva sala. Incearca din nou.')
       return
     }
+    const current = ++version.current
+    const toastId = `preferred-gym-${current}`
+    toast.dismiss(`preferred-gym-${current - 1}`)
     toast.success('Sala ta a fost schimbata.', {
+      id: toastId,
       description: gym.name,
-      action: { label: 'Anuleaza', onClick: () => void undo(previous) },
+      action: {
+        label: 'Anuleaza',
+        onClick: () => {
+          if (current === version.current) void undo(previous)
+        },
+      },
     })
   }
 

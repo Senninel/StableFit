@@ -14,8 +14,8 @@ const OPTIONS: PositionOptions = {
   // Network/Wi-Fi position is accurate enough for a 0.5 km radius and much faster than GPS.
   enableHighAccuracy: false,
   timeout: 15_000,
-  // Reuse a position from the last minute instead of asking the hardware again.
-  maximumAge: 60_000,
+  // Always a fresh position: "Actualizeaza locatia" must not return a cached one.
+  maximumAge: 0,
 }
 
 // GeolocationPositionError codes (named constants are not available in every environment).

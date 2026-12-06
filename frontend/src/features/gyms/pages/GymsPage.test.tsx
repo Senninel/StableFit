@@ -373,6 +373,23 @@ describe('GymsPage: set as my gym', () => {
     expect(within(card).getByRole('button', { name: 'Seteaza ca sala mea' })).toBeInTheDocument()
   })
 
+  it('two quick changes leave one toast, whose undo restores the gym before the newest change', async () => {
+    const server = newServer()
+    const card = await showResults(server)
+    await userEvent.click(within(card).getByRole('button', { name: 'Seteaza ca sala mea' }))
+    await screen.findByText('Sala ta a fost schimbata.')
+    const far = screen.getByRole('article', { name: 'Sala Departe' })
+    await userEvent.click(within(far).getByRole('button', { name: 'Seteaza ca sala mea' }))
+    await waitFor(() => expect(within(far).getByText('Sala ta')).toBeInTheDocument())
+
+    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Anuleaza' })).toHaveLength(1))
+    await userEvent.click(screen.getByRole('button', { name: 'Anuleaza' }))
+    expect(await screen.findByText('Am pus inapoi sala de dinainte.')).toBeInTheDocument()
+    expect(server.requests.filter((r) => r.method === 'PUT').at(-1)?.body).toMatchObject({
+      name: 'Sala Aproape',
+    })
+  })
+
   it('rolls back and says so when the save fails', async () => {
     const server = newServer({ putGym: () => new Response(null, { status: 500 }) })
     const card = await showResults(server)
