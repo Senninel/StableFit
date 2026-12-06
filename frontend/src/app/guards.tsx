@@ -36,18 +36,20 @@ function PageSkeleton() {
   )
 }
 
+function isSessionExpired(error: unknown): boolean {
+  return isApiError(error) && error.status === 401
+}
+
 /** Routes that need a session: asks GET /api/auth/me; 401 sends the user to /login. */
 export function RequireAuth() {
-  const location = useLocation()
   const me = useCurrentUser()
 
   if (me.isPending) return <PageSkeleton />
 
   if (me.isError) {
-    if (isApiError(me.error) && me.error.status === 401) {
-      const redirect = encodeURIComponent(location.pathname + location.search)
-      return <Navigate to={`/login?redirect=${redirect}`} replace />
-    }
+    // apiFetch has already called the unauthorized handler, which is redirecting to /login;
+    // a second <Navigate> here would redirect twice.
+    if (isSessionExpired(me.error)) return <PageSkeleton />
     return (
       <div className="mx-auto w-full max-w-md p-4 pt-16">
         <ErrorState
@@ -72,6 +74,7 @@ export function RequireProfile() {
 
   if (profile.isError) {
     if (isMissingProfile(profile.error)) return <Navigate to="/onboarding" replace />
+    if (isSessionExpired(profile.error)) return <PageSkeleton />
     return (
       <div className="mx-auto w-full max-w-md p-4 pt-16">
         <ErrorState
