@@ -15,6 +15,11 @@ internal sealed class UserProfileDetailsValidator : AbstractValidator<IUserProfi
             .MaximumLength(500)
             .When(x => x.Bio is not null);
 
+        // Enums arrive as integers, so an undefined value (e.g. 99) would otherwise be stored.
+        RuleFor(x => x.Goal).IsInEnum();
+        RuleFor(x => x.BiologicalSex).IsInEnum();
+        RuleForEach(x => x.ScheduleDays).IsInEnum();
+
         RuleFor(x => x.AgeYears)
             .InclusiveBetween(10, 120)
             .When(x => x.AgeYears is not null);

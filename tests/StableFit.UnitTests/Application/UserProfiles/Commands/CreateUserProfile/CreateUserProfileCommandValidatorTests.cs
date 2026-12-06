@@ -146,4 +146,31 @@ public class CreateUserProfileCommandValidatorTests
         var result = _validator.TestValidate(WithDetails(bio: new string('a', 501)));
         result.ShouldHaveValidationErrorFor(x => x.Bio);
     }
+
+    [Fact]
+    public void Validate_UndefinedGoal_ShouldHaveValidationError()
+    {
+        var command = new CreateUserProfileCommand("user-123", "testuser", "Test User", "test@example.com",
+            Goal: (FitnessGoal)99);
+        var result = _validator.TestValidate(command);
+        result.ShouldHaveValidationErrorFor(x => x.Goal);
+    }
+
+    [Fact]
+    public void Validate_UndefinedBiologicalSex_ShouldHaveValidationError()
+    {
+        var command = new CreateUserProfileCommand("user-123", "testuser", "Test User", "test@example.com",
+            BiologicalSex: (BiologicalSex)99);
+        var result = _validator.TestValidate(command);
+        result.ShouldHaveValidationErrorFor(x => x.BiologicalSex);
+    }
+
+    [Fact]
+    public void Validate_UndefinedScheduleDay_ShouldHaveValidationError()
+    {
+        var command = new CreateUserProfileCommand("user-123", "testuser", "Test User", "test@example.com",
+            ScheduleDays: [DayOfWeek.Monday, (DayOfWeek)99]);
+        var result = _validator.TestValidate(command);
+        result.ShouldHaveValidationErrorFor("ScheduleDays[1]");
+    }
 }
