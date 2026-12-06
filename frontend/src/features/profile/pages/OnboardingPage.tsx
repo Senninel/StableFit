@@ -134,10 +134,12 @@ function OnboardingWizard({ user }: { user: CurrentUser }) {
       if (isPending) return
       setFormError(null)
       try {
-        await create(
-          { username: user.username, email: user.email, name: values.name },
-          toUpdateRequest(values),
-        )
+        await create({
+          ...toUpdateRequest(values),
+          username: user.username,
+          email: user.email,
+          name: values.name,
+        })
         toast.success('Profil creat. Spor la antrenament!')
         void navigate('/', { replace: true })
       } catch (error) {

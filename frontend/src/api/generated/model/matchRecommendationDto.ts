@@ -16,7 +16,7 @@ export interface MatchRecommendationDto {
   partnerName: string;
   /** @nullable */
   partnerBio?: string | null;
-  partnerGoal?: FitnessGoal;
+  partnerGoal?: FitnessGoal | null;
   partnerScheduleDays: DayOfWeek[];
   /** @nullable */
   partnerAgeYears?: number | null;

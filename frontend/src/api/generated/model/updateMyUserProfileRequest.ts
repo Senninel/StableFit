@@ -11,7 +11,7 @@ import type { FitnessGoal } from './fitnessGoal';
 export interface UpdateMyUserProfileRequest {
   /** @nullable */
   bio?: string | null;
-  goal?: FitnessGoal;
+  goal?: FitnessGoal | null;
   /** @nullable */
   scheduleDays?: DayOfWeek[] | null;
   /** @nullable */
@@ -20,7 +20,7 @@ export interface UpdateMyUserProfileRequest {
   weightKg?: number | null;
   /** @nullable */
   heightCm?: number | null;
-  biologicalSex?: BiologicalSex;
+  biologicalSex?: BiologicalSex | null;
   /** @nullable */
   dailyCalorieTarget?: number | null;
 }

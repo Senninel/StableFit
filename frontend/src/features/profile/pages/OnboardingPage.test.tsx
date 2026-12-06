@@ -17,10 +17,9 @@ interface Calls {
   put: unknown[]
 }
 
-function setup({ failFirstPut = false, hasProfile = false } = {}) {
+function setup({ failFirstPost = false, hasProfile = false } = {}) {
   const calls: Calls = { post: [], put: [] }
   let created = false
-  let putFailed = false
   vi.stubGlobal(
     'fetch',
     vi.fn((url: string, init?: RequestInit) => {
@@ -29,21 +28,20 @@ function setup({ failFirstPut = false, hasProfile = false } = {}) {
       if (url.endsWith('/api/auth/me')) return Promise.resolve(jsonResponse(200, me))
       if (url.endsWith('/api/user-profiles') && method === 'POST') {
         calls.post.push(body)
+        if (failFirstPost && calls.post.length === 1) {
+          return Promise.resolve(jsonResponse(500, { title: 'boom' }))
+        }
         created = true
         return Promise.resolve(jsonResponse(201, { id: 'p1' }))
       }
       if (url.endsWith('/api/user-profiles/me') && method === 'PUT') {
         calls.put.push(body)
-        if (failFirstPut && !putFailed) {
-          putFailed = true
-          return Promise.resolve(jsonResponse(500, { title: 'boom' }))
-        }
         return Promise.resolve(new Response(null, { status: 204 }))
       }
       if (url.endsWith('/api/user-profiles/me')) {
-        const done =
-          hasProfile || (created && calls.put.length > 0 && !(failFirstPut && calls.put.length < 2))
-        return Promise.resolve(done ? jsonResponse(200, { id: 'p1', goal: 0 }) : notFound())
+        return Promise.resolve(
+          hasProfile || created ? jsonResponse(200, { id: 'p1', goal: 0 }) : notFound(),
+        )
       }
       return Promise.reject(new Error(`unexpected ${method} ${url}`))
     }),
@@ -117,7 +115,7 @@ describe('OnboardingPage', () => {
     expect(screen.getByRole('button', { name: /Slabire/ })).toHaveAttribute('aria-pressed', 'true')
   })
 
-  it('POSTs the account data, PUTs the details, then goes home', async () => {
+  it('creates the whole profile in one POST (no PUT), then goes home', async () => {
     const { router, calls } = setup()
     const user = await fillAllSteps()
     expect(screen.getByLabelText('Numele afisat')).toHaveValue('ana.pop')
@@ -126,9 +124,11 @@ describe('OnboardingPage', () => {
     await user.click(screen.getByRole('button', { name: 'Creeaza profilul' }))
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/'))
-    expect(calls.post).toEqual([{ username: 'ana.pop', email: 'ana@exemplu.ro', name: 'Ana Pop' }])
-    expect(calls.put).toEqual([
+    expect(calls.post).toEqual([
       {
+        username: 'ana.pop',
+        email: 'ana@exemplu.ro',
+        name: 'Ana Pop',
         goal: 0,
         biologicalSex: 1,
         ageYears: 31,
@@ -139,20 +139,23 @@ describe('OnboardingPage', () => {
         bio: '',
       },
     ])
+    expect(calls.put).toEqual([])
   })
 
-  it('after a failed PUT, the retry repeats only the PUT (no second POST)', async () => {
-    const { router, calls } = setup({ failFirstPut: true })
+  it('after a failed POST, the answers stay and the retry sends the same POST', async () => {
+    const { router, calls } = setup({ failFirstPost: true })
     const user = await fillAllSteps()
     await user.click(screen.getByRole('button', { name: 'Creeaza profilul' }))
     expect(
       await screen.findByText('Nu am putut salva profilul. Incearca din nou.'),
     ).toBeInTheDocument()
+    expect(screen.getByText('Pas 4 din 4')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Creeaza profilul' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/'))
-    expect(calls.post).toHaveLength(1)
-    expect(calls.put).toHaveLength(2)
+    expect(calls.post).toHaveLength(2)
+    expect(calls.post[1]).toEqual(calls.post[0])
+    expect(calls.put).toEqual([])
   })
 
   it('sends users who already have a profile home', async () => {

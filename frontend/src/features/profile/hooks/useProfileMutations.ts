@@ -1,4 +1,3 @@
-import { useRef } from 'react'
 import { toast } from 'sonner'
 
 import {
@@ -28,29 +27,22 @@ export function useSaveProfile() {
 }
 
 /**
- * Onboarding needs two calls: POST /api/user-profiles only takes username, name and email, so
- * goal, body data and schedule follow in PUT /me. If the POST succeeds and the PUT fails,
- * a retry must not POST again (that would be a 409), so the hook remembers the profile exists
- * and only repeats the PUT.
+ * Onboarding creates the whole profile in one POST /api/user-profiles (account fields plus
+ * goal, body data and schedule): it either exists complete or not at all, so a retry after a
+ * failure is simply the same POST again.
  */
 export function useCreateProfile() {
   const post = usePostApiUserProfiles()
-  const put = usePutApiUserProfilesMe()
   const refresh = useRefreshMyProfile()
-  const created = useRef(false)
 
-  const create = async (account: CreateUserProfileRequest, details: UpdateMyUserProfileRequest) => {
-    if (!created.current) {
-      await post.mutateAsync({ data: account })
-      created.current = true
-    }
-    await put.mutateAsync({ data: details })
+  const create = async (data: CreateUserProfileRequest) => {
+    await post.mutateAsync({ data })
     // Wait for the fresh profile, or RequireProfile would see the cached 404 and send the
     // user straight back to onboarding.
     await refresh()
   }
 
-  return { create, isPending: post.isPending || put.isPending }
+  return { create, isPending: post.isPending }
 }
 
 /**

@@ -110,8 +110,14 @@ test('onboarding: steps by topic, errors, back keeps answers, then home', async 
   await checkLayout(page)
   await shot(page, 'onboarding-4-last')
 
+  // Hold the single POST so the busy state is visible; no PUT may follow it.
+  let puts = 0
+  await page.route(`${API}/api/user-profiles`, async (route) => {
+    if (route.request().method() === 'POST') await new Promise((r) => setTimeout(r, 1200))
+    await route.continue()
+  })
   await page.route(`${API}/api/user-profiles/me`, async (route) => {
-    if (route.request().method() === 'PUT') await new Promise((r) => setTimeout(r, 1200))
+    if (route.request().method() === 'PUT') puts += 1
     await route.continue()
   })
   await page.getByRole('button', { name: 'Creeaza profilul' }).click()
@@ -123,7 +129,9 @@ test('onboarding: steps by topic, errors, back keeps answers, then home', async 
 
   await expect(page).toHaveURL(/\/$/)
   await expect(page.getByText('Profil creat. Spor la antrenament!')).toBeVisible()
+  await page.unroute(`${API}/api/user-profiles`)
   await page.unroute(`${API}/api/user-profiles/me`)
+  expect(puts).toBe(0)
 
   const saved = await getMyProfile(page)
   expect(saved).toMatchObject({
@@ -142,7 +150,7 @@ test('onboarding: steps by topic, errors, back keeps answers, then home', async 
   await expect(page).toHaveURL(/\/$/)
 })
 
-test('onboarding: a failed save keeps the answers and retries without a duplicate POST', async ({
+test('onboarding: a failed save keeps the answers and the retry creates one profile', async ({
   page,
 }) => {
   const user = await createUser(page)
@@ -158,20 +166,18 @@ test('onboarding: a failed save keeps the answers and retries without a duplicat
   await page.getByRole('button', { name: 'Continua' }).click()
   await page.getByRole('button', { name: 'Continua' }).click()
 
-  // POST succeeds, the first PUT fails: the retry must only repeat the PUT.
+  // The first POST fails; one POST creates the whole profile, so the retry is the same POST.
   allowConsoleError(/status of 500/)
   let posts = 0
-  let failPut = true
+  let puts = 0
   await page.route(`${API}/api/user-profiles`, async (route) => {
-    if (route.request().method() === 'POST') posts += 1
-    await route.continue()
+    if (route.request().method() !== 'POST') return route.continue()
+    posts += 1
+    if (posts === 1) return route.fulfill({ status: 500, body: '' })
+    return route.continue()
   })
   await page.route(`${API}/api/user-profiles/me`, async (route) => {
-    if (route.request().method() === 'PUT' && failPut) {
-      failPut = false
-      await route.fulfill({ status: 500, body: '' })
-      return
-    }
+    if (route.request().method() === 'PUT') puts += 1
     await route.continue()
   })
 
@@ -183,8 +189,15 @@ test('onboarding: a failed save keeps the answers and retries without a duplicat
 
   await page.getByRole('button', { name: 'Creeaza profilul' }).click()
   await expect(page).toHaveURL(/\/$/)
-  expect(posts).toBe(1)
-  expect(await getMyProfile(page)).toMatchObject({ goal: 0, ageYears: 31, weightKg: 64 })
+  expect(posts).toBe(2)
+  expect(puts).toBe(0)
+  expect(await getMyProfile(page)).toMatchObject({
+    goal: 0,
+    biologicalSex: 1,
+    ageYears: 31,
+    heightCm: 165,
+    weightKg: 64,
+  })
 })
 
 test('profile: loads saved data, validates, saves, clears the gym with undo', async ({ page }) => {

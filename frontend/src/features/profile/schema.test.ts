@@ -131,7 +131,7 @@ const dto: UserProfileDto = {
   ageYears: 30,
   weightKg: 61.5,
   heightCm: null,
-  biologicalSex: null as unknown as undefined, // the API sends null despite the spec
+  biologicalSex: null,
   dailyCalorieTarget: 1900,
 }
 

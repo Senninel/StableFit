@@ -24,7 +24,7 @@ export interface UserProfileDto {
   weightKg?: number | null;
   /** @nullable */
   heightCm?: number | null;
-  biologicalSex?: BiologicalSex;
+  biologicalSex?: BiologicalSex | null;
   /** @nullable */
   dailyCalorieTarget?: number | null;
   /** @nullable */

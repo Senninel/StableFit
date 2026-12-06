@@ -91,14 +91,13 @@ export async function signIn(page: Page, user: TestUser) {
   expect(res.status()).toBe(200)
 }
 
-/** Creates the fitness profile through the API (needs a signed-in context), so the user skips onboarding. */
+/** Creates the fitness profile through the API in one POST (needs a signed-in context), so the user skips onboarding. */
 export async function createProfile(page: Page, user: TestUser) {
   const res = await page.request.post(`${API}/api/user-profiles`, {
-    data: { username: user.username, email: user.email, name: 'Ana Pop' },
-  })
-  expect(res.status()).toBe(201)
-  const put = await page.request.put(`${API}/api/user-profiles/me`, {
     data: {
+      username: user.username,
+      email: user.email,
+      name: 'Ana Pop',
       goal: 1,
       biologicalSex: 1,
       ageYears: 28,
@@ -109,7 +108,8 @@ export async function createProfile(page: Page, user: TestUser) {
       bio: 'Antrenez forta de trei ori pe saptamana.',
     },
   })
-  expect(put.status()).toBe(204)
+  expect(res.status()).toBe(201)
+  expect(await res.json()).toMatchObject({ goal: 1, ageYears: 28, weightKg: 61.5 })
 }
 
 /** A signed-in user with a profile: lands on home, not onboarding. */
