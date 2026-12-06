@@ -73,7 +73,7 @@ async function failLocation(page: Page, code: 1 | 2 | 3) {
   }, code)
 }
 
-test('sala mea: location on demand, sorted list, set with undo, Profil shows the gym', async ({
+test('gyms: location on demand, sorted list, set with undo, profile shows the gym', async ({
   page,
 }) => {
   await createUserWithProfile(page)
@@ -87,7 +87,7 @@ test('sala mea: location on demand, sorted list, set with undo, Profil shows the
     await route.fulfill({ json: GYMS })
   })
 
-  await page.goto('/sala-mea')
+  await page.goto('/gyms')
   await expect(page.getByRole('heading', { name: 'Sala mea', exact: true })).toBeVisible()
   await expect(page.getByText(/Nu ai ales inca o sala/)).toBeVisible()
   expect(await locationRequests()).toBe(0)
@@ -146,7 +146,7 @@ test('sala mea: location on demand, sorted list, set with undo, Profil shows the
   await expect(page.getByRole('region', { name: 'Sala mea' })).toContainText('Strada Lunga 10')
 })
 
-test('sala mea: radius stepper and empty state', async ({ page }) => {
+test('gyms: radius stepper and empty state', async ({ page }) => {
   await createUserWithProfile(page)
   await allowLocation(page)
   const radii: string[] = []
@@ -156,7 +156,7 @@ test('sala mea: radius stepper and empty state', async ({ page }) => {
     await route.fulfill({ json: Number(radius) < 2000 ? [] : GYMS })
   })
 
-  await page.goto('/sala-mea')
+  await page.goto('/gyms')
   const less = page.getByRole('button', { name: 'Scade raza' })
   await less.click()
   await less.click()
@@ -175,7 +175,7 @@ test('sala mea: radius stepper and empty state', async ({ page }) => {
   expect(radii.filter((r, i) => r !== radii[i - 1])).toEqual(['1000', '2000'])
 })
 
-test('sala mea: search error with retry', async ({ page }) => {
+test('gyms: search error with retry', async ({ page }) => {
   await createUserWithProfile(page)
   await allowLocation(page)
   allowConsoleError(/status of 500/)
@@ -184,7 +184,7 @@ test('sala mea: search error with retry', async ({ page }) => {
     fail ? route.fulfill({ status: 500, body: '' }) : route.fulfill({ json: GYMS }),
   )
 
-  await page.goto('/sala-mea')
+  await page.goto('/gyms')
   await page.getByRole('button', { name: 'Foloseste locatia mea' }).click()
   // One automatic retry first (about 1 s), then the error state.
   await expect(page.getByText('Nu am putut cauta salile')).toBeVisible({ timeout: 10_000 })
@@ -197,11 +197,11 @@ test('sala mea: search error with retry', async ({ page }) => {
   await expect(page.getByText('3 sali gasite in 2 km')).toBeVisible()
 })
 
-test('sala mea: location denied', async ({ page }) => {
+test('gyms: location denied', async ({ page }) => {
   await createUserWithProfile(page)
   await failLocation(page, 1)
 
-  await page.goto('/sala-mea')
+  await page.goto('/gyms')
   await page.getByRole('button', { name: 'Foloseste locatia mea' }).click()
   const alert = page.getByRole('alert')
   await expect(alert).toContainText('Accesul la locatie este blocat')
@@ -210,19 +210,12 @@ test('sala mea: location denied', async ({ page }) => {
   await shot(page, 'gyms-8-denied')
 })
 
-test('sala mea: location timeout', async ({ page }) => {
+test('gyms: location timeout', async ({ page }) => {
   await createUserWithProfile(page)
   await failLocation(page, 3)
-  await page.goto('/sala-mea')
+  await page.goto('/gyms')
   await page.getByRole('button', { name: 'Foloseste locatia mea' }).click()
   await expect(page.getByRole('alert')).toContainText('Locatia a durat prea mult')
   await expect(page.getByRole('alert').getByRole('button', { name: 'Reincearca' })).toBeVisible()
   await shot(page, 'gyms-9-timeout')
-})
-
-test('the old /gyms address opens Sala mea', async ({ page }) => {
-  await createUserWithProfile(page)
-  await page.goto('/gyms')
-  await expect(page).toHaveURL(/\/sala-mea$/)
-  await expect(page.getByRole('heading', { name: 'Sala mea', exact: true })).toBeVisible()
 })

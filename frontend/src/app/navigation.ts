@@ -22,7 +22,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/nutrition', label: 'Nutritie', icon: AppleIcon, tab: true },
   { to: '/partners', label: 'Parteneri', icon: UsersRoundIcon, tab: true },
   { to: '/profile', label: 'Profil', icon: UserRoundIcon, tab: false },
-  { to: '/sala-mea', label: 'Sala mea', icon: MapPinIcon, tab: false },
+  { to: '/gyms', label: 'Sala mea', icon: MapPinIcon, tab: false },
 ]
 
 export const TAB_ITEMS = NAV_ITEMS.filter((item) => item.tab)
