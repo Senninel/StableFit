@@ -39,5 +39,22 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     css: false,
+    // `npm run test:coverage` writes coverage/lcov.info, which CI hands to SonarCloud.
+    // Only app code counts: tests, test setup, e2e, generated API code and config files are left out.
+    coverage: {
+      provider: 'v8',
+      // projectRoot '..': paths in lcov.info start with frontend/src/..., as SonarCloud (scanning from
+      // the repo root) expects; plain src/... would match no file and the coverage would be lost.
+      reporter: ['text-summary', ['lcov', { projectRoot: '..' }]],
+      reportsDirectory: './coverage',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: [
+        'src/**/*.test.{ts,tsx}',
+        'src/test/**',
+        'src/api/generated/**',
+        'src/**/*.d.ts',
+        'src/main.tsx',
+      ],
+    },
   },
 })
