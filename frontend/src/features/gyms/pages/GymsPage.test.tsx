@@ -125,7 +125,7 @@ const plain = (s: string | null) => (s ?? '').replace(/\s/g, ' ')
 
 function renderPage() {
   return renderRoute(
-    '/sala-mea',
+    '/gyms',
     <>
       <GymsPage />
       <Toaster />

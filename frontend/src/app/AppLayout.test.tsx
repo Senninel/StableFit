@@ -30,7 +30,7 @@ function renderShell(path = '/') {
           { path: '/altceva', element: <p>Alta pagina</p> },
           { path: '/nutrition', element: <p>Pagina nutritie</p> },
           { path: '/profile', element: <p>Pagina profil</p> },
-          { path: '/sala-mea', element: <p>Pagina sala</p> },
+          { path: '/gyms', element: <p>Pagina sala</p> },
         ],
       },
       { path: '/login', element: <p>Pagina login</p> },
@@ -119,6 +119,6 @@ describe('AppLayout', () => {
     expect(items).toEqual(['Profil', 'Sala mea', 'Iesi din cont'])
 
     await userEvent.click(screen.getByRole('menuitem', { name: 'Sala mea' }))
-    await waitFor(() => expect(router.state.location.pathname).toBe('/sala-mea'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/gyms'))
   })
 })

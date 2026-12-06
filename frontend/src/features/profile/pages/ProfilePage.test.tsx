@@ -53,7 +53,7 @@ describe('ProfilePage', () => {
     )
     expect(screen.getByRole('button', { name: 'Luni' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'Marti' })).toHaveAttribute('aria-pressed', 'false')
-    expect(screen.getByRole('link', { name: /Alege o sala/ })).toHaveAttribute('href', '/sala-mea')
+    expect(screen.getByRole('link', { name: /Alege o sala/ })).toHaveAttribute('href', '/gyms')
   })
 
   it('blocks emptying a saved value and shows a summary, focusing the first error', async () => {
