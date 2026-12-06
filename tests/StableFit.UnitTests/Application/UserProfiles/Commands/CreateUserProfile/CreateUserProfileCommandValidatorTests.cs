@@ -1,5 +1,6 @@
 using FluentValidation.TestHelper;
 using StableFit.Application.UserProfiles.Commands.CreateUserProfile;
+using StableFit.Domain.Enums;
 
 namespace StableFit.UnitTests.Application.UserProfiles.Commands.CreateUserProfile;
 
@@ -76,5 +77,73 @@ public class CreateUserProfileCommandValidatorTests
         var command = new CreateUserProfileCommand("user-123", "testuser", "Test User", longEmail);
         var result = _validator.TestValidate(command);
         result.ShouldHaveValidationErrorFor(x => x.Email);
+    }
+
+    // Optional details: same rules as PUT /me (UpdateMyUserProfileCommandValidator).
+
+    private static CreateUserProfileCommand WithDetails(
+        string? bio = null, int? age = null, double? weight = null, int? height = null, int? kcal = null) =>
+        new("user-123", "testuser", "Test User", "test@example.com",
+            Bio: bio, AgeYears: age, WeightKg: weight, HeightCm: height, DailyCalorieTarget: kcal);
+
+    [Fact]
+    public void Validate_FullOnboardingDetails_ShouldNotHaveAnyErrors()
+    {
+        var command = new CreateUserProfileCommand("user-123", "testuser", "Test User", "test@example.com",
+            "Bio", FitnessGoal.MuscleGain, [DayOfWeek.Monday], 25, 75.5, 180, BiologicalSex.Female, 2200);
+        var result = _validator.TestValidate(command);
+        result.ShouldNotHaveAnyValidationErrors();
+    }
+
+    [Theory]
+    [InlineData(10)]
+    [InlineData(120)]
+    public void Validate_AgeAtBounds_ShouldNotHaveValidationError(int age)
+    {
+        var result = _validator.TestValidate(WithDetails(age: age));
+        result.ShouldNotHaveValidationErrorFor(x => x.AgeYears);
+    }
+
+    [Theory]
+    [InlineData(9)]
+    [InlineData(121)]
+    public void Validate_AgeOutOfRange_ShouldHaveValidationError(int age)
+    {
+        var result = _validator.TestValidate(WithDetails(age: age));
+        result.ShouldHaveValidationErrorFor(x => x.AgeYears);
+    }
+
+    [Theory]
+    [InlineData(19.9)]
+    [InlineData(500.1)]
+    public void Validate_WeightOutOfRange_ShouldHaveValidationError(double weight)
+    {
+        var result = _validator.TestValidate(WithDetails(weight: weight));
+        result.ShouldHaveValidationErrorFor(x => x.WeightKg);
+    }
+
+    [Theory]
+    [InlineData(49)]
+    [InlineData(301)]
+    public void Validate_HeightOutOfRange_ShouldHaveValidationError(int height)
+    {
+        var result = _validator.TestValidate(WithDetails(height: height));
+        result.ShouldHaveValidationErrorFor(x => x.HeightCm);
+    }
+
+    [Theory]
+    [InlineData(499)]
+    [InlineData(10001)]
+    public void Validate_CalorieTargetOutOfRange_ShouldHaveValidationError(int kcal)
+    {
+        var result = _validator.TestValidate(WithDetails(kcal: kcal));
+        result.ShouldHaveValidationErrorFor(x => x.DailyCalorieTarget);
+    }
+
+    [Fact]
+    public void Validate_BioTooLong_ShouldHaveValidationError()
+    {
+        var result = _validator.TestValidate(WithDetails(bio: new string('a', 501)));
+        result.ShouldHaveValidationErrorFor(x => x.Bio);
     }
 }

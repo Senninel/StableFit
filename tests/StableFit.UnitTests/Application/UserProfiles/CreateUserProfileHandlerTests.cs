@@ -4,6 +4,7 @@ using StableFit.Application.Interfaces;
 using StableFit.Application.UserProfiles.Commands.CreateUserProfile;
 using StableFit.Application.UserProfiles.DTOs;
 using StableFit.Domain.Entities;
+using StableFit.Domain.Enums;
 
 namespace StableFit.UnitTests.Application.UserProfiles;
 
@@ -70,6 +71,66 @@ public sealed class CreateUserProfileHandlerTests : IDisposable
         await _repository.Received(1)
             .AddAsync(Arg.Is<UserProfile>(p => p.UserId == command.UserId), Arg.Any<CancellationToken>());
         await _dbContext.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Given_OnboardingDetails_When_Handle_Then_CreatesCompleteProfileInOneSave()
+    {
+        // Arrange
+        var command = new CreateUserProfileCommand(
+            "uid-1", "user1", "User One", "one@example.com",
+            Bio: "Forta, dimineata",
+            Goal: FitnessGoal.MuscleGain,
+            ScheduleDays: [DayOfWeek.Monday, DayOfWeek.Thursday],
+            AgeYears: 25,
+            WeightKg: 75.5,
+            HeightCm: 180,
+            BiologicalSex: BiologicalSex.Male,
+            DailyCalorieTarget: 2700);
+
+        _repository.GetByUsernameAsync(command.Username, Arg.Any<CancellationToken>())
+            .Returns((UserProfile?)null);
+        _repository.GetByEmailAsync(command.Email, Arg.Any<CancellationToken>())
+            .Returns((UserProfile?)null);
+
+        // Act
+        var result = await _sut.Handle(command, CancellationToken.None);
+
+        // Assert
+        result.Goal.Should().Be(FitnessGoal.MuscleGain);
+        result.ScheduleDays.Should().Equal(DayOfWeek.Monday, DayOfWeek.Thursday);
+        result.AgeYears.Should().Be(25);
+        result.WeightKg.Should().Be(75.5);
+        result.HeightCm.Should().Be(180);
+        result.BiologicalSex.Should().Be(BiologicalSex.Male);
+        result.DailyCalorieTarget.Should().Be(2700);
+        result.Bio.Should().Be("Forta, dimineata");
+        await _repository.Received(1).AddAsync(
+            Arg.Is<UserProfile>(p => p.Goal == FitnessGoal.MuscleGain && p.AgeYears == 25),
+            Arg.Any<CancellationToken>());
+        await _dbContext.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Given_NoOptionalDetails_When_Handle_Then_LeavesThemUnsetWithDefaultGoal()
+    {
+        // Arrange
+        var command = new CreateUserProfileCommand("uid-1", "user1", "User One", "one@example.com");
+
+        _repository.GetByUsernameAsync(command.Username, Arg.Any<CancellationToken>())
+            .Returns((UserProfile?)null);
+        _repository.GetByEmailAsync(command.Email, Arg.Any<CancellationToken>())
+            .Returns((UserProfile?)null);
+
+        // Act
+        var result = await _sut.Handle(command, CancellationToken.None);
+
+        // Assert
+        result.Goal.Should().Be(FitnessGoal.WeightLoss);
+        result.ScheduleDays.Should().BeEmpty();
+        result.AgeYears.Should().BeNull();
+        result.BiologicalSex.Should().BeNull();
+        result.DailyCalorieTarget.Should().BeNull();
     }
 
     // -------------------------------------------------------------------------

@@ -27,6 +27,12 @@ public sealed class CreateUserProfileCommandHandler : IRequestHandler<CreateUser
             throw new InvalidOperationException("Email is already in use.");
 
         var profile = UserProfile.Create(request.UserId, request.Username, request.Name, request.Email);
+
+        // Details from onboarding go in before the single SaveChanges, so the profile is
+        // created complete or not at all.
+        profile.Update(request.Bio, request.Goal, request.ScheduleDays, request.AgeYears, request.WeightKg,
+            request.HeightCm, request.BiologicalSex, request.DailyCalorieTarget);
+
         await _repository.AddAsync(profile, cancellationToken);
         await _dbContext.SaveChangesAsync(cancellationToken);
 

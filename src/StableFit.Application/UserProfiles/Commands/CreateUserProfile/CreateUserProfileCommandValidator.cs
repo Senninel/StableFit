@@ -1,4 +1,5 @@
 using FluentValidation;
+using StableFit.Application.UserProfiles.Common;
 
 namespace StableFit.Application.UserProfiles.Commands.CreateUserProfile;
 
@@ -18,5 +19,8 @@ public sealed class CreateUserProfileCommandValidator : AbstractValidator<Create
             .NotEmpty()
             .EmailAddress()
             .MaximumLength(320);
+
+        // Same rules as PUT /me for the optional details.
+        Include(new UserProfileDetailsValidator());
     }
 }

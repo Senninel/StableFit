@@ -28,6 +28,7 @@ public sealed class UserProfilesController : ControllerBase
         _currentUser = currentUser;
     }
 
+    /// <summary>Creates the authenticated user's profile, with the optional onboarding details, in one call.</summary>
     [Authorize]
     [HttpPost]
     [ProducesResponseType<UserProfileDto>(StatusCodes.Status201Created)]
@@ -39,7 +40,10 @@ public sealed class UserProfilesController : ControllerBase
         var userId = _currentUser.UserId 
             ?? throw new StableFit.Application.Exceptions.UnauthorizedException();
 
-        var command = new CreateUserProfileCommand(userId, request.Username, request.Name, request.Email);
+        var command = new CreateUserProfileCommand(
+            userId, request.Username, request.Name, request.Email,
+            request.Bio, request.Goal, request.ScheduleDays, request.AgeYears, request.WeightKg,
+            request.HeightCm, request.BiologicalSex, request.DailyCalorieTarget);
         var dto = await _sender.Send(command, ct);
         return Created($"/api/user-profiles/{dto.Id}", dto);
     }
