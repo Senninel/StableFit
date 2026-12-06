@@ -142,6 +142,10 @@ export default function RegisterPage() {
             <PasswordInput
               id="register-confirm-password"
               autoComplete="new-password"
+              toggleLabels={{
+                show: 'Arata confirmarea parolei',
+                hide: 'Ascunde confirmarea parolei',
+              }}
               aria-invalid={!!errors.confirmPassword}
               aria-describedby={
                 errors.confirmPassword ? 'register-confirm-password-error' : undefined

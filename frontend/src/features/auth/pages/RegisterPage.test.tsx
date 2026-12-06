@@ -124,4 +124,18 @@ describe('RegisterPage', () => {
     expect(confirm).toHaveValue('parola123')
     expect(confirm).toHaveAttribute('autocomplete', 'new-password')
   })
+
+  it('gives each show/hide button its own name', async () => {
+    vi.stubGlobal('fetch', vi.fn())
+    renderRoute('/register', <RegisterPage />)
+    const showPassword = screen.getByRole('button', { name: 'Arata parola' })
+    const showConfirm = screen.getByRole('button', { name: 'Arata confirmarea parolei' })
+
+    await userEvent.click(showConfirm)
+    expect(screen.getByRole('button', { name: 'Ascunde confirmarea parolei' })).toBe(showConfirm)
+    expect(screen.getByLabelText('Confirma parola')).toHaveAttribute('type', 'text')
+    // Only the confirmation is revealed; the password toggle is unchanged.
+    expect(showPassword).toHaveAccessibleName('Arata parola')
+    expect(screen.getByLabelText('Parola')).toHaveAttribute('type', 'password')
+  })
 })
