@@ -5,8 +5,10 @@ import { type GymWithDistance, type LatLng, sortByDistance } from '../lib/gyms'
 
 /**
  * GET /api/gyms/nearby for a position and radius, sorted nearest first. Every call goes
- * through the API to OpenStreetMap (Overpass), a free shared service, so results are cached
- * for 10 minutes: going back to a radius already searched shows its list at once.
+ * through the API to OpenStreetMap (Overpass), a free shared service that can take up to
+ * about a minute when busy. The API caches answers for 24 h; here they are kept for
+ * 10 minutes, so going back to a radius already searched shows its list at once.
+ * No request timeout here on purpose: the API has its own 60 s budget and answers 503 after it.
  */
 export function useNearbyGyms(position: LatLng | null, radius: number) {
   // ~11 m precision: a GPS jitter of a few metres reuses the cached answer.
@@ -20,9 +22,10 @@ export function useNearbyGyms(position: LatLng | null, radius: number) {
       query: {
         enabled: position !== null,
         staleTime: 10 * 60_000,
-        // One retry for network/5xx (Overpass is sometimes busy); a 4xx will not fix itself.
-        retry: (failureCount, error) =>
-          !(isApiError(error) && error.status >= 400 && error.status < 500) && failureCount < 1,
+        // Retry once only when the server could not be reached (status 0). Not after an HTTP
+        // error: a 503 means the API already tried every OpenStreetMap server for up to a
+        // minute, so retrying at once would just double the wait. "Reincearca" is the user's call.
+        retry: (failureCount, error) => isApiError(error) && error.status === 0 && failureCount < 1,
         select: (response): GymWithDistance[] => {
           if (response.status !== 200) throw new Error(`Unexpected status ${response.status}`)
           return sortByDistance(response.data, { lat, lng })
@@ -38,7 +41,7 @@ export function nearbyErrorMessage(error: unknown): string {
     return 'Nu ne putem conecta la server. Verifica internetul si reincearca.'
   }
   if (isApiError(error) && error.status >= 500) {
-    return 'Serviciul de harti (OpenStreetMap) nu raspunde acum. Reincearca in cateva secunde.'
+    return 'Serviciul de harti (OpenStreetMap) este aglomerat acum. Reincearca peste un minut.'
   }
   return 'Nu am putut cauta salile din jurul tau. Reincearca.'
 }

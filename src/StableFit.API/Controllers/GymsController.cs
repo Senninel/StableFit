@@ -22,21 +22,22 @@ public sealed class GymsController : ControllerBase
         _sender = sender;
     }
 
+    /// <summary>
+    /// Gyms within <paramref name="radius"/> metres. Coordinates and radius are checked by
+    /// GetNearbyGymsQueryValidator (400 ValidationProblemDetails). Answers are cached for 24 h;
+    /// an uncached search can take up to about a minute when OpenStreetMap is busy, and if
+    /// every Overpass server fails the answer is 503 ProblemDetails.
+    /// </summary>
     [HttpGet("nearby")]
     [ProducesResponseType<IReadOnlyList<GymDto>>(StatusCodes.Status200OK)]
-    [ProducesResponseType<string>(StatusCodes.Status400BadRequest)] // plain message, not ProblemDetails
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]
     public async Task<ActionResult<IReadOnlyList<GymDto>>> GetNearby(
         [FromQuery] double lat,
         [FromQuery] double lng,
         [FromQuery] int radius = 2000,
         CancellationToken ct = default)
     {
-        if (lat is < -90 or > 90 || lng is < -180 or > 180)
-            return BadRequest("Invalid coordinates.");
-
-        if (radius is < 100 or > 10000)
-            return BadRequest("Radius must be between 100 and 10000 metres.");
-
         var query = new GetNearbyGymsQuery
         {
             Latitude = lat,

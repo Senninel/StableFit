@@ -96,6 +96,7 @@ test('gyms: location on demand, sorted list, set with undo, profile shows the gy
 
   await page.getByRole('button', { name: 'Foloseste locatia mea' }).click()
   await expect(page.locator('[aria-busy="true"][aria-label="Se cauta salile"]')).toBeVisible()
+  await expect(page.getByText(/poate dura pana la un minut/)).toBeVisible()
   await shot(page, 'gyms-2-loading')
   expect(await locationRequests()).toBe(1)
 
@@ -175,26 +176,36 @@ test('gyms: radius stepper and empty state', async ({ page }) => {
   expect(radii.filter((r, i) => r !== radii[i - 1])).toEqual(['1000', '2000'])
 })
 
-test('gyms: search error with retry', async ({ page }) => {
+test('gyms: every map server down (503) shows the error at once, retry works', async ({ page }) => {
   await createUserWithProfile(page)
   await allowLocation(page)
-  allowConsoleError(/status of 500/)
+  allowConsoleError(/status of 503/)
+  let calls = 0
   let fail = true
-  await page.route(NEARBY, (route) =>
-    fail ? route.fulfill({ status: 500, body: '' }) : route.fulfill({ json: GYMS }),
-  )
+  await page.route(NEARBY, (route) => {
+    calls += 1
+    return fail
+      ? route.fulfill({
+          status: 503,
+          contentType: 'application/problem+json',
+          json: { status: 503, title: 'SERVICE_UNAVAILABLE', detail: 'Overpass is busy.' },
+        })
+      : route.fulfill({ json: GYMS })
+  })
 
   await page.goto('/gyms')
   await page.getByRole('button', { name: 'Foloseste locatia mea' }).click()
-  // One automatic retry first (about 1 s), then the error state.
-  await expect(page.getByText('Nu am putut cauta salile')).toBeVisible({ timeout: 10_000 })
-  await expect(page.getByText(/OpenStreetMap\) nu raspunde/)).toBeVisible()
+  // No automatic retry after a 503: the API already tried every server.
+  await expect(page.getByText('Nu am putut cauta salile')).toBeVisible()
+  await expect(page.getByText(/aglomerat acum/)).toBeVisible()
   await checkLayout(page)
   await shot(page, 'gyms-7-error')
 
   fail = false
   await page.getByRole('button', { name: 'Reincearca' }).click()
   await expect(page.getByText('3 sali gasite in 2 km')).toBeVisible()
+  // One failed search, one retry (dev StrictMode may repeat a request that it aborts).
+  expect(calls).toBeGreaterThanOrEqual(2)
 })
 
 test('gyms: location denied', async ({ page }) => {
