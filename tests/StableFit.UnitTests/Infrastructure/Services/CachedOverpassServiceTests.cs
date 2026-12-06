@@ -1,7 +1,6 @@
 using FluentAssertions;
 using Microsoft.Extensions.Caching.Memory;
 using NSubstitute;
-using NSubstitute.ExceptionExtensions;
 using StableFit.Application.Exceptions;
 using StableFit.Application.Gyms.DTOs;
 using StableFit.Application.Interfaces;
@@ -11,6 +10,9 @@ namespace StableFit.UnitTests.Infrastructure.Services;
 
 public sealed class CachedOverpassServiceTests : IDisposable
 {
+    // One degree of latitude on the 6371 km sphere used by GeoDistance.
+    private const double MetersPerDegreeLat = 6371000 * Math.PI / 180;
+
     private readonly IOverpassService _inner = Substitute.For<IOverpassService>();
     private readonly MemoryCache _cache = new(new MemoryCacheOptions());
     private readonly CachedOverpassService _sut;
@@ -21,11 +23,22 @@ public sealed class CachedOverpassServiceTests : IDisposable
     public CachedOverpassServiceTests()
     {
         _sut = new CachedOverpassService(_inner, _cache);
-        _inner.GetNearbyGymsAsync(Arg.Any<double>(), Arg.Any<double>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
-            .Returns(Gyms);
+        Returns(Gyms);
     }
 
     public void Dispose() => _cache.Dispose();
+
+    private void Returns(IReadOnlyList<GymDto> gyms) =>
+        _inner.GetNearbyGymsAsync(Arg.Any<double>(), Arg.Any<double>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
+            .Returns(gyms);
+
+    private Task InnerCalls(int times) =>
+        _inner.Received(times).GetNearbyGymsAsync(
+            Arg.Any<double>(), Arg.Any<double>(), Arg.Any<int>(), Arg.Any<CancellationToken>());
+
+    /// <summary>A gym straight north of a point, at the given distance.</summary>
+    private static GymDto GymNorthOf(double lat, double lng, double meters, string name) =>
+        new() { Name = name, Latitude = lat + meters / MetersPerDegreeLat, Longitude = lng };
 
     [Fact]
     public async Task GetNearbyGymsAsync_SameRoundedPointTwice_SecondCallSkipsHttp()
@@ -33,17 +46,59 @@ public sealed class CachedOverpassServiceTests : IDisposable
         var first = await _sut.GetNearbyGymsAsync(44.42681, 26.10249, 2000);
         var second = await _sut.GetNearbyGymsAsync(44.42684, 26.10244, 2000); // same 3-decimal point (44.427, 26.102)
 
-        second.Should().BeSameAs(first);
-        await _inner.Received(1).GetNearbyGymsAsync(
-            Arg.Any<double>(), Arg.Any<double>(), Arg.Any<int>(), Arg.Any<CancellationToken>());
+        second.Should().BeEquivalentTo(first);
+        await InnerCalls(1);
     }
 
     [Fact]
-    public async Task GetNearbyGymsAsync_QueriesTheRoundedPoint()
+    public async Task GetNearbyGymsAsync_QueriesTheRoundedPointWithAMargin()
     {
         await _sut.GetNearbyGymsAsync(44.42681, 26.10249, 2000);
 
-        await _inner.Received(1).GetNearbyGymsAsync(44.427, 26.102, 2000, Arg.Any<CancellationToken>());
+        await _inner.Received(1).GetNearbyGymsAsync(
+            44.427, 26.102, 2000 + CachedOverpassService.SearchMarginMeters, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task GetNearbyGymsAsync_GymJustInsideTheRadius_IsKept()
+    {
+        Returns([GymNorthOf(44.4268, 26.1025, 990, "Inside")]);
+
+        var gyms = await _sut.GetNearbyGymsAsync(44.4268, 26.1025, 1000);
+
+        gyms.Select(g => g.Name).Should().Equal("Inside");
+    }
+
+    [Fact]
+    public async Task GetNearbyGymsAsync_GymJustOutsideTheRadius_IsDropped()
+    {
+        // Overpass returns it (it is inside the larger circle around the rounded point)…
+        Returns([
+            GymNorthOf(44.4268, 26.1025, 990, "Inside"),
+            GymNorthOf(44.4268, 26.1025, 1010, "Outside")
+        ]);
+
+        var gyms = await _sut.GetNearbyGymsAsync(44.4268, 26.1025, 1000);
+
+        // …but it is 1010 m from the caller, past the 1000 m they asked for.
+        gyms.Select(g => g.Name).Should().Equal("Inside");
+    }
+
+    [Fact]
+    public async Task GetNearbyGymsAsync_TwoNearbyCallers_ShareOneEntryButEachGetsTheirOwnCircle()
+    {
+        // Both round to (44.427, 26.102), so they share the cache entry.
+        const double aLat = 44.42681, aLng = 26.10249;
+        const double bLat = 44.42719, bLng = 26.10201;
+        // 495 m south of A: inside A's 500 m circle; B is ~42 m further north, so ~537 m away.
+        Returns([GymNorthOf(aLat, aLng, -495, "South")]);
+
+        var forA = await _sut.GetNearbyGymsAsync(aLat, aLng, 500);
+        var forB = await _sut.GetNearbyGymsAsync(bLat, bLng, 500);
+
+        forA.Select(g => g.Name).Should().Equal("South");
+        forB.Should().BeEmpty();
+        await InnerCalls(1);
     }
 
     [Theory]
@@ -54,8 +109,7 @@ public sealed class CachedOverpassServiceTests : IDisposable
         await _sut.GetNearbyGymsAsync(44.4268, 26.1025, 2000);
         await _sut.GetNearbyGymsAsync(lat, lng, radius);
 
-        await _inner.Received(2).GetNearbyGymsAsync(
-            Arg.Any<double>(), Arg.Any<double>(), Arg.Any<int>(), Arg.Any<CancellationToken>());
+        await InnerCalls(2);
     }
 
     [Fact]
@@ -71,8 +125,7 @@ public sealed class CachedOverpassServiceTests : IDisposable
 
         var gyms = await _sut.GetNearbyGymsAsync(44.4268, 26.1025, 2000);
 
-        gyms.Should().BeSameAs(Gyms);
-        await _inner.Received(2).GetNearbyGymsAsync(
-            Arg.Any<double>(), Arg.Any<double>(), Arg.Any<int>(), Arg.Any<CancellationToken>());
+        gyms.Should().BeEquivalentTo(Gyms);
+        await InnerCalls(2);
     }
 }
