@@ -1,6 +1,13 @@
 import { type Problem, parseProblem } from './problem-details'
 
-const BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
+/** Drops trailing slashes without a regex (a `/\/+$/` regex can backtrack on long inputs). */
+function trimTrailingSlashes(value: string): string {
+  let end = value.length
+  while (end > 0 && value[end - 1] === '/') end--
+  return value.slice(0, end)
+}
+
+const BASE_URL = trimTrailingSlashes(import.meta.env.VITE_API_URL ?? '')
 
 /** Thrown for every non-2xx response, and with status 0 when the server can't be reached. */
 export class ApiError extends Error {
@@ -20,13 +27,13 @@ export function isApiError(error: unknown): error is ApiError {
 }
 
 // A 401 from these endpoints means "wrong credentials", not "session expired": the form shows it.
-const NO_REDIRECT_ENDPOINTS = ['/api/auth/login', '/api/auth/register']
-const GUEST_PAGES = ['/login', '/register']
+const NO_REDIRECT_ENDPOINTS = new Set(['/api/auth/login', '/api/auth/register'])
+const GUEST_PAGES = new Set(['/login', '/register'])
 
 export function shouldRedirectOn401(url: string, currentPath: string): boolean {
   const path = url.replace(/^https?:\/\/[^/]+/, '').split('?')[0] ?? ''
-  if (NO_REDIRECT_ENDPOINTS.includes(path)) return false
-  return !GUEST_PAGES.includes(currentPath)
+  if (NO_REDIRECT_ENDPOINTS.has(path)) return false
+  return !GUEST_PAGES.has(currentPath)
 }
 
 type UnauthorizedHandler = () => void

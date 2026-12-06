@@ -107,11 +107,7 @@ export default function GymsPage() {
             ) : (
               <LocateFixedIcon aria-hidden="true" />
             )}
-            {geo.status === 'locating'
-              ? 'Se cauta locatia...'
-              : position
-                ? 'Actualizeaza locatia'
-                : 'Foloseste locatia mea'}
+            {locateLabel(geo.status === 'locating', position !== null)}
           </Button>
           {geo.status === 'idle' || geo.status === 'locating' ? (
             <p className="text-sm text-muted-foreground">
@@ -130,16 +126,18 @@ export default function GymsPage() {
   )
 }
 
+function locateLabel(locating: boolean, hasPosition: boolean): string {
+  if (locating) return 'Se cauta locatia...'
+  return hasPosition ? 'Actualizeaza locatia' : 'Foloseste locatia mea'
+}
+
 function CurrentGym({
   profile,
   position,
-}: {
+}: Readonly<{
   profile: ReturnType<typeof useMyProfile>['data']
   position: LatLng | null
-}) {
-  const saved = savedGymOf(profile)
-  const name = profile?.preferredGymName
-
+}>) {
   return (
     <section
       aria-labelledby="current-gym-heading"
@@ -148,40 +146,56 @@ function CurrentGym({
       <h2 id="current-gym-heading" className="text-sm font-medium text-muted-foreground">
         Sala ta acum
       </h2>
-      {!profile ? (
-        <Skeleton className="h-7 w-2/3" aria-busy="true" aria-label="Se incarca sala ta" />
-      ) : name ? (
-        <div className="flex items-start gap-3">
-          <MapPinIcon aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary-tint" />
-          <div className="min-w-0">
-            <p className="text-xl font-semibold break-words">{name}</p>
-            {profile.preferredGymAddress ? (
-              <p className="text-base text-muted-foreground break-words">
-                {profile.preferredGymAddress}
-              </p>
-            ) : null}
-            {saved && position ? (
-              <p className="text-base text-muted-foreground tabular-nums">
-                Distanta:{' '}
-                {formatDistance(
-                  distanceMeters(position, { lat: saved.latitude, lng: saved.longitude }),
-                )}
-              </p>
-            ) : null}
-          </div>
-        </div>
+      {profile ? (
+        <CurrentGymDetails profile={profile} position={position} />
       ) : (
-        <div className="flex items-start gap-3">
-          <DumbbellIcon
-            aria-hidden="true"
-            className="mt-0.5 size-5 shrink-0 text-muted-foreground"
-          />
-          <p className="text-base text-muted-foreground">
-            Nu ai ales inca o sala. Cauta mai jos salile din jurul tau.
-          </p>
-        </div>
+        <Skeleton className="h-7 w-2/3" aria-busy="true" aria-label="Se incarca sala ta" />
       )}
     </section>
+  )
+}
+
+function CurrentGymDetails({
+  profile,
+  position,
+}: Readonly<{
+  profile: NonNullable<ReturnType<typeof useMyProfile>['data']>
+  position: LatLng | null
+}>) {
+  const saved = savedGymOf(profile)
+  const name = profile.preferredGymName
+
+  if (!name) {
+    return (
+      <div className="flex items-start gap-3">
+        <DumbbellIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
+        <p className="text-base text-muted-foreground">
+          Nu ai ales inca o sala. Cauta mai jos salile din jurul tau.
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex items-start gap-3">
+      <MapPinIcon aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary-tint" />
+      <div className="min-w-0">
+        <p className="text-xl font-semibold break-words">{name}</p>
+        {profile.preferredGymAddress ? (
+          <p className="text-base text-muted-foreground break-words">
+            {profile.preferredGymAddress}
+          </p>
+        ) : null}
+        {saved && position ? (
+          <p className="text-base text-muted-foreground tabular-nums">
+            Distanta:{' '}
+            {formatDistance(
+              distanceMeters(position, { lat: saved.latitude, lng: saved.longitude }),
+            )}
+          </p>
+        ) : null}
+      </div>
+    </div>
   )
 }
 
@@ -190,12 +204,12 @@ function Results({
   radius,
   profile,
   onRadius,
-}: {
+}: Readonly<{
   position: LatLng
   radius: number
   profile: ReturnType<typeof useMyProfile>['data']
   onRadius: (radius: number) => void
-}) {
+}>) {
   const nearby = useNearbyGyms(position, radius)
   const { setGym, pendingGym } = useSetPreferredGym()
 
@@ -203,11 +217,12 @@ function Results({
     return (
       <div aria-busy="true" aria-label="Se cauta salile" className="flex flex-col gap-3">
         {/* A calm note, not an alert: a busy OpenStreetMap server can take up to a minute. */}
-        <p role="status" className="flex items-start gap-2 text-base text-muted-foreground">
+        {/* <output> is a polite live region (implicit role "status"). */}
+        <output className="flex items-start gap-2 text-base text-muted-foreground">
           <Spinner aria-hidden="true" className="mt-1 shrink-0" />
           Cautam salile din jur. Cand serviciul de harti este aglomerat, poate dura pana la un
           minut.
-        </p>
+        </output>
         {[0, 1, 2].map((i) => (
           <div key={i} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
             <Skeleton className="h-6 w-1/2" />

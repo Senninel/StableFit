@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -93,12 +94,15 @@ public sealed class NutritionController : ControllerBase
     }
 }
 
+// [JsonRequired] on the value types: a missing number is a 400, not a silent 0
+// (a double that is left out would otherwise deserialize as 0 kcal). The OpenAPI spec already
+// lists these fields as required, so the generated frontend types do not change.
 public sealed record AddNutritionEntryRequest(
-    MealType MealType,
+    [property: JsonRequired] MealType MealType,
     string FoodName,
-    double Calories,
-    double ProteinGrams,
-    double CarbGrams,
-    double FatGrams,
+    [property: JsonRequired] double Calories,
+    [property: JsonRequired] double ProteinGrams,
+    [property: JsonRequired] double CarbGrams,
+    [property: JsonRequired] double FatGrams,
     string? ServingDescription,
     DateOnly? Date);

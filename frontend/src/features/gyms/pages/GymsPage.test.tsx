@@ -319,7 +319,9 @@ describe('GymsPage: results', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Foloseste locatia mea' }))
 
     // A polite status message, not an alert.
-    expect(await screen.findByText(/poate dura pana la un minut/)).toHaveAttribute('role', 'status')
+    // (An <output> element: its role "status" is implicit, so check the role, not the attribute.)
+    const note = await screen.findByText(/poate dura pana la un minut/)
+    expect(screen.getAllByRole('status')).toContain(note)
     expect(screen.queryByRole('alert')).toBeNull()
   })
 

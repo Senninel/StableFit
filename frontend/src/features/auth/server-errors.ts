@@ -61,20 +61,46 @@ const IDENTITY_RULES: { test: RegExp; field: AuthField; message: string }[] = [
   },
 ]
 
+/** 400: one Romanian message per known field; any unknown key adds a form-level message. */
+function mapValidationErrors(
+  errors: Record<string, unknown>,
+  form: 'login' | 'register',
+): MappedAuthError {
+  const fields: MappedAuthError['fields'] = {}
+  let unknown = false
+  for (const key of Object.keys(errors)) {
+    const field = toField(key)
+    if (field) fields[field] = VALIDATION_MESSAGES[form][field]
+    else unknown = true
+  }
+  return unknown ? { fields, form: 'Verifica datele introduse si incearca din nou.' } : { fields }
+}
+
+/** 409 on register: match each "; "-separated Identity message to a field. */
+function mapIdentityConflict(detail: string): MappedAuthError {
+  const fields: MappedAuthError['fields'] = {}
+  const parts = detail
+    .split(';')
+    .map((p) => p.trim())
+    .filter(Boolean)
+  let unmatched = parts.length === 0
+  for (const part of parts) {
+    const rule = IDENTITY_RULES.find((r) => r.test.test(part))
+    if (rule) fields[rule.field] ??= rule.message
+    else unmatched = true
+  }
+  return unmatched
+    ? { fields, form: 'Nu am putut crea contul. Verifica datele si incearca din nou.' }
+    : { fields }
+}
+
 export function mapAuthError(error: unknown, form: 'login' | 'register'): MappedAuthError {
   if (!isApiError(error)) return { fields: {}, form: UNEXPECTED }
 
   if (error.status === 0) return { fields: {}, form: NETWORK }
 
   if (error.status === 400 && error.problem?.errors) {
-    const fields: MappedAuthError['fields'] = {}
-    let unknown = false
-    for (const key of Object.keys(error.problem.errors)) {
-      const field = toField(key)
-      if (field) fields[field] = VALIDATION_MESSAGES[form][field]
-      else unknown = true
-    }
-    return unknown ? { fields, form: 'Verifica datele introduse si incearca din nou.' } : { fields }
+    return mapValidationErrors(error.problem.errors, form)
   }
 
   if (form === 'login' && error.status === 401) {
@@ -82,20 +108,7 @@ export function mapAuthError(error: unknown, form: 'login' | 'register'): Mapped
   }
 
   if (form === 'register' && error.status === 409) {
-    const fields: MappedAuthError['fields'] = {}
-    const parts = (error.problem?.detail ?? '')
-      .split(';')
-      .map((p) => p.trim())
-      .filter(Boolean)
-    let unmatched = parts.length === 0
-    for (const part of parts) {
-      const rule = IDENTITY_RULES.find((r) => r.test.test(part))
-      if (rule) fields[rule.field] ??= rule.message
-      else unmatched = true
-    }
-    return unmatched
-      ? { fields, form: 'Nu am putut crea contul. Verifica datele si incearca din nou.' }
-      : { fields }
+    return mapIdentityConflict(error.problem?.detail ?? '')
   }
 
   return { fields: {}, form: UNEXPECTED }

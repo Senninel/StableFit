@@ -7,15 +7,15 @@ import {
   readStoredTheme,
 } from '@/shared/lib/theme-context'
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>(readStoredTheme)
+export function ThemeProvider({ children }: Readonly<{ children: ReactNode }>) {
+  const [theme, setTheme] = useState<Theme>(readStoredTheme)
 
   useLayoutEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
   }, [theme])
 
-  const setTheme = useCallback((next: Theme) => {
-    setThemeState(next)
+  const changeTheme = useCallback((next: Theme) => {
+    setTheme(next)
     try {
       localStorage.setItem(THEME_STORAGE_KEY, next)
     } catch {
@@ -24,8 +24,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo(
-    () => ({ theme, setTheme, toggleTheme: () => setTheme(theme === 'dark' ? 'light' : 'dark') }),
-    [theme, setTheme],
+    () => ({
+      theme,
+      setTheme: changeTheme,
+      toggleTheme: () => changeTheme(theme === 'dark' ? 'light' : 'dark'),
+    }),
+    [theme, changeTheme],
   )
 
   return <ThemeContext value={value}>{children}</ThemeContext>

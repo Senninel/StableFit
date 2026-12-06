@@ -15,7 +15,7 @@ interface GymCardProps {
 }
 
 /** One search result: name, distance, address, hours, and the set / map / website actions. */
-export function GymCard({ gym, isCurrent, isSaving, onSet }: GymCardProps) {
+export function GymCard({ gym, isCurrent, isSaving, onSet }: Readonly<GymCardProps>) {
   const headingId = useId()
   const website = safeWebsite(gym.website)
   const linkClass = cn(buttonVariants({ variant: 'ghost' }), 'text-primary-tint')

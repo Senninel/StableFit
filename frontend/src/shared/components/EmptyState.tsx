@@ -10,7 +10,7 @@ interface EmptyStateProps {
 }
 
 /** A data view with nothing to show: what happened plus one next action. */
-export function EmptyState({ icon: Icon, title, description, action }: EmptyStateProps) {
+export function EmptyState({ icon: Icon, title, description, action }: Readonly<EmptyStateProps>) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-card p-6 text-center">
       <Icon aria-hidden="true" className="size-8 text-muted-foreground" />

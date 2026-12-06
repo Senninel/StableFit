@@ -66,7 +66,7 @@ export default function OnboardingPage() {
   return <OnboardingLayout>{content}</OnboardingLayout>
 }
 
-function OnboardingLayout({ children }: { children: React.ReactNode }) {
+function OnboardingLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const { logout, isPending } = useLogout()
   return (
     <div className="flex min-h-dvh flex-col">
@@ -93,7 +93,7 @@ function OnboardingLayout({ children }: { children: React.ReactNode }) {
   )
 }
 
-function OnboardingWizard({ user }: { user: CurrentUser }) {
+function OnboardingWizard({ user }: Readonly<{ user: CurrentUser }>) {
   const navigate = useNavigate()
   const { create, isPending } = useCreateProfile()
   const [step, setStep] = useState(0)

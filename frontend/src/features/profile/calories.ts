@@ -24,6 +24,12 @@ export function estimateDailyCalories({
 }: CalorieInputs): number | null {
   if (weightKg == null || heightCm == null || ageYears == null) return null
   const base = 10 * weightKg + 6.25 * heightCm - 5 * ageYears
-  const offset = sex === BiologicalSex.NUMBER_0 ? 5 : sex === BiologicalSex.NUMBER_1 ? -161 : -78
-  return Math.round((base + offset) * MODERATE_ACTIVITY)
+  return Math.round((base + sexOffset(sex)) * MODERATE_ACTIVITY)
+}
+
+/** Mifflin-St Jeor constant: +5 for men, -161 for women, the midpoint (-78) when unknown. */
+function sexOffset(sex: CalorieInputs['sex']): number {
+  if (sex === BiologicalSex.NUMBER_0) return 5
+  if (sex === BiologicalSex.NUMBER_1) return -161
+  return -78
 }

@@ -32,7 +32,7 @@ public sealed class CachedOverpassServiceTests : IDisposable
         _inner.GetNearbyGymsAsync(Arg.Any<double>(), Arg.Any<double>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
             .Returns(gyms);
 
-    private Task InnerCalls(int times) =>
+    private Task<IReadOnlyList<GymDto>> InnerCalls(int times) =>
         _inner.Received(times).GetNearbyGymsAsync(
             Arg.Any<double>(), Arg.Any<double>(), Arg.Any<int>(), Arg.Any<CancellationToken>());
 

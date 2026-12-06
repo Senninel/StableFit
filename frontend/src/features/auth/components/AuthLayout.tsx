@@ -10,7 +10,7 @@ interface AuthLayoutProps {
   footer: ReactNode
 }
 
-export function AuthLayout({ title, description, children, footer }: AuthLayoutProps) {
+export function AuthLayout({ title, description, children, footer }: Readonly<AuthLayoutProps>) {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="flex items-center justify-between px-4 pt-[max(env(safe-area-inset-top),0.5rem)] md:px-6">

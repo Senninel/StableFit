@@ -71,13 +71,14 @@ function Field({
   className,
   orientation = 'vertical',
   ...props
-}: React.ComponentProps<'div'> & VariantProps<typeof fieldVariants>) {
+}: React.ComponentProps<'fieldset'> & VariantProps<typeof fieldVariants>) {
+  // <fieldset> has the implicit role "group" (shadcn uses a div with role="group").
+  // min-w-0 undoes the browser's min-width: min-content on fieldsets, which could overflow a phone.
   return (
-    <div
-      role="group"
+    <fieldset
       data-slot="field"
       data-orientation={orientation}
-      className={cn(fieldVariants({ orientation }), className)}
+      className={cn('min-w-0', fieldVariants({ orientation }), className)}
       {...props}
     />
   )
@@ -190,7 +191,10 @@ function FieldError({
 
     return (
       <ul className="ml-4 flex list-disc flex-col gap-1">
-        {uniqueErrors.map((error, index) => error?.message && <li key={index}>{error.message}</li>)}
+        {/* uniqueErrors is de-duplicated by message, so the message is a stable, unique key. */}
+        {uniqueErrors.map(
+          (error) => error?.message && <li key={error.message}>{error.message}</li>,
+        )}
       </ul>
     )
   }, [children, errors])

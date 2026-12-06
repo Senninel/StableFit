@@ -10,7 +10,7 @@ export interface SummaryError {
  * Error list at the top of a long form, shown after a failed submit. Each item moves focus to
  * its field. Icon + text, never colour alone.
  */
-export function ErrorSummary({ errors }: { errors: readonly SummaryError[] }) {
+export function ErrorSummary({ errors }: Readonly<{ errors: readonly SummaryError[] }>) {
   if (errors.length === 0) return null
   return (
     <div

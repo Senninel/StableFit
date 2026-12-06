@@ -8,7 +8,7 @@ import { Spinner } from '@/shared/ui/spinner'
 import { useClearPreferredGym } from '../hooks/useProfileMutations'
 
 /** Preferred gym from the profile: shown with a Sterge action, or a link to pick one. */
-export function PreferredGymCard({ profile }: { profile: UserProfileDto }) {
+export function PreferredGymCard({ profile }: Readonly<{ profile: UserProfileDto }>) {
   const { clear, isPending } = useClearPreferredGym()
   const name = profile.preferredGymName
 

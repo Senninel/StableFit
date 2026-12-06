@@ -8,7 +8,11 @@ interface ErrorStateProps {
   onRetry?: () => void
 }
 
-export function ErrorState({ title = 'Ceva nu a mers', message, onRetry }: ErrorStateProps) {
+export function ErrorState({
+  title = 'Ceva nu a mers',
+  message,
+  onRetry,
+}: Readonly<ErrorStateProps>) {
   return (
     <div
       role="alert"

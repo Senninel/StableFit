@@ -27,36 +27,39 @@ export interface MappedProfileError {
 const GENERIC = 'Nu am putut salva profilul. Incearca din nou.'
 const NETWORK = 'Nu am putut contacta serverul. Verifica conexiunea si incearca din nou.'
 
+function mapValidationErrors(errors: Record<string, unknown>): MappedProfileError {
+  const fields: MappedProfileError['fields'] = {}
+  let unknown = false
+  for (const key of Object.keys(errors)) {
+    const field = SERVER_KEYS[key]
+    if (field) fields[field] = field === 'scheduleDays' ? GENERIC : MESSAGES[field]
+    else unknown = true
+  }
+  // Username and Email come from the account, not from a field the user can fix here.
+  return { fields, form: unknown ? 'Datele contului nu sunt valide pentru profil.' : null }
+}
+
+/** 409: another profile already uses this account's username or email. */
+function conflictMessage(detail: string): string {
+  if (/username/i.test(detail)) {
+    return 'Alt profil foloseste deja numele tau de utilizator, asa ca nu putem crea profilul.'
+  }
+  if (/email/i.test(detail)) {
+    return 'Alt profil foloseste deja emailul contului tau, asa ca nu putem crea profilul.'
+  }
+  return GENERIC
+}
+
 export function mapProfileError(error: unknown): MappedProfileError {
   if (!isApiError(error)) return { fields: {}, form: GENERIC }
   if (error.status === 0) return { fields: {}, form: NETWORK }
 
   if (error.status === 400 && error.problem?.errors) {
-    const fields: MappedProfileError['fields'] = {}
-    let unknown = false
-    for (const key of Object.keys(error.problem.errors)) {
-      const field = SERVER_KEYS[key]
-      if (field) fields[field] = field === 'scheduleDays' ? GENERIC : MESSAGES[field]
-      else unknown = true
-    }
-    // Username and Email come from the account, not from a field the user can fix here.
-    return { fields, form: unknown ? 'Datele contului nu sunt valide pentru profil.' : null }
+    return mapValidationErrors(error.problem.errors)
   }
 
   if (error.status === 409) {
-    const detail = error.problem?.detail ?? ''
-    if (/username/i.test(detail)) {
-      return {
-        fields: {},
-        form: 'Alt profil foloseste deja numele tau de utilizator, asa ca nu putem crea profilul.',
-      }
-    }
-    if (/email/i.test(detail)) {
-      return {
-        fields: {},
-        form: 'Alt profil foloseste deja emailul contului tau, asa ca nu putem crea profilul.',
-      }
-    }
+    return { fields: {}, form: conflictMessage(error.problem?.detail ?? '') }
   }
 
   return { fields: {}, form: GENERIC }

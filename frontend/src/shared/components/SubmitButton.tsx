@@ -12,7 +12,12 @@ interface SubmitButtonProps {
 }
 
 /** Never disabled before submit; while busy it shows a spinner and the form blocks double submits. */
-export function SubmitButton({ busy, busyLabel, children, className }: SubmitButtonProps) {
+export function SubmitButton({
+  busy,
+  busyLabel,
+  children,
+  className,
+}: Readonly<SubmitButtonProps>) {
   return (
     <Button type="submit" size="lg" className={cn('w-full', className)} aria-busy={busy}>
       {busy ? (

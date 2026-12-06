@@ -37,10 +37,10 @@ const MESSAGES: Record<GeoErrorReason, { title: string; text: string; retry: boo
 export function LocationError({
   reason,
   onRetry,
-}: {
+}: Readonly<{
   reason: GeoErrorReason
   onRetry: () => void
-}) {
+}>) {
   const { title, text, retry } = MESSAGES[reason]
   return (
     <div

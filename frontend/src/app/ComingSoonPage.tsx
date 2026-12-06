@@ -5,7 +5,7 @@ import { PageHeader } from '@/shared/components/PageHeader'
 import { buttonVariants } from '@/shared/ui/button'
 
 /** Placeholder for sections whose Blazor page has not been migrated yet. */
-export function ComingSoonPage({ title }: { title: string }) {
+export function ComingSoonPage({ title }: Readonly<{ title: string }>) {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <PageHeader title={title} />

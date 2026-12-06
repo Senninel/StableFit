@@ -80,17 +80,17 @@ public static class DependencyInjection
         var spoonacularApiKey = configuration["SPOONACULAR_API_KEY"]
             ?? configuration["Spoonacular:ApiKey"]
             ?? string.Empty;
+        var spoonacularBaseUrl = RequiredSetting(configuration, "Spoonacular:BaseUrl");
 
         services.AddHttpClient<INutritionApiService, SpoonacularService>(client =>
         {
-            client.BaseAddress = new Uri("https://api.spoonacular.com/");
+            client.BaseAddress = new Uri(spoonacularBaseUrl);
             client.DefaultRequestHeaders.Add("x-api-key", spoonacularApiKey);
         });
 
         // AI microservice HTTP client (Weeks 8-9)
         var aiBaseUrl = configuration["AI_SERVICE_URL"]
-            ?? configuration["AiService:BaseUrl"]
-            ?? "http://localhost:8001";
+            ?? RequiredSetting(configuration, "AiService:BaseUrl");
 
         services.AddHttpClient<IAiAnalysisService, AiAnalysisService>(client =>
         {
@@ -188,4 +188,10 @@ public static class DependencyInjection
         throw new InvalidOperationException(
             "Database is not configured. Set POSTGRES_HOST/PORT/DB/USER/PASSWORD env vars or configure ConnectionStrings:StableFit.");
     }
+
+    /// <summary>Reads a setting that appsettings.json always provides (base URLs live there, not in code).</summary>
+    private static string RequiredSetting(IConfiguration configuration, string key) =>
+        configuration[key] is { Length: > 0 } value
+            ? value
+            : throw new InvalidOperationException($"Setting '{key}' is not configured (see appsettings.json).");
 }

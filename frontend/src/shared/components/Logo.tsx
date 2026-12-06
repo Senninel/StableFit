@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { cn } from '@/shared/lib/utils'
 
 /** The StableFit wordmark, linking home. 44px tall touch target with a visible focus ring. */
-export function Logo({ className }: { className?: string }) {
+export function Logo({ className }: Readonly<{ className?: string }>) {
   return (
     <Link
       to="/"

@@ -61,7 +61,7 @@ export function useSetPreferredGym() {
   /** The cache holds orval's raw response; patch the DTO inside it. */
   const patchCache = (gym: SavedGym | null) => {
     queryClient.setQueryData<getApiUserProfilesMeResponse>(key, (old) =>
-      old && old.status === 200
+      old?.status === 200
         ? {
             ...old,
             data: {

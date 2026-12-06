@@ -1,4 +1,5 @@
 import { CalculatorIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Controller, useFormContext, useWatch } from 'react-hook-form'
 
 import { ChoiceChips } from '@/shared/components/ChoiceChips'
@@ -28,7 +29,7 @@ function ids(idPrefix: string, name: string) {
   return { id, labelId: `${id}-label`, errorId: `${id}-error`, hintId: `${id}-hint` }
 }
 
-export function GoalField({ idPrefix, cards = false }: FieldProps & { cards?: boolean }) {
+export function GoalField({ idPrefix, cards = false }: Readonly<FieldProps & { cards?: boolean }>) {
   const { control } = useFormContext<ProfileFormValues>()
   const { id, labelId, errorId } = ids(idPrefix, 'goal')
   return (
@@ -59,7 +60,7 @@ export function GoalField({ idPrefix, cards = false }: FieldProps & { cards?: bo
   )
 }
 
-export function SexField({ idPrefix }: FieldProps) {
+export function SexField({ idPrefix }: Readonly<FieldProps>) {
   const { control } = useFormContext<ProfileFormValues>()
   const { id, labelId, errorId, hintId } = ids(idPrefix, 'biologicalSex')
   return (
@@ -102,10 +103,26 @@ interface NumberFieldProps extends FieldProps {
   hint?: string
 }
 
-export function NumberField({ idPrefix, name, label, inputMode, hint }: NumberFieldProps) {
+export function NumberField({
+  idPrefix,
+  name,
+  label,
+  inputMode,
+  hint,
+}: Readonly<NumberFieldProps>) {
   const { register, formState } = useFormContext<ProfileFormValues>()
   const { id, errorId, hintId } = ids(idPrefix, name)
   const error = formState.errors[name]
+  // Below the input: the error if there is one, otherwise the hint (if any).
+  let describedBy: string | undefined
+  let below: ReactNode = null
+  if (error) {
+    describedBy = errorId
+    below = <FieldError id={errorId} errors={[error]} />
+  } else if (hint) {
+    describedBy = hintId
+    below = <FieldDescription id={hintId}>{hint}</FieldDescription>
+  }
   return (
     <Field data-invalid={!!error}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
@@ -115,20 +132,16 @@ export function NumberField({ idPrefix, name, label, inputMode, hint }: NumberFi
         pattern={inputMode === 'numeric' ? '[0-9]*' : undefined}
         autoComplete="off"
         aria-invalid={!!error}
-        aria-describedby={error ? errorId : hint ? hintId : undefined}
+        aria-describedby={describedBy}
         {...register(name)}
       />
-      {error ? (
-        <FieldError id={errorId} errors={[error]} />
-      ) : hint ? (
-        <FieldDescription id={hintId}>{hint}</FieldDescription>
-      ) : null}
+      {below}
     </Field>
   )
 }
 
 /** Sex, age, then height and weight side by side from `sm` (a tightly linked pair). */
-export function BodyFields({ idPrefix }: FieldProps) {
+export function BodyFields({ idPrefix }: Readonly<FieldProps>) {
   // Each number field always shows a hint that its error replaces, so the layout barely moves
   // when an error appears on blur (otherwise the button below can jump away from a click).
   return (
@@ -161,7 +174,7 @@ export function BodyFields({ idPrefix }: FieldProps) {
   )
 }
 
-export function ScheduleField({ idPrefix }: FieldProps) {
+export function ScheduleField({ idPrefix }: Readonly<FieldProps>) {
   const { control } = useFormContext<ProfileFormValues>()
   const { id, labelId, errorId, hintId } = ids(idPrefix, 'scheduleDays')
   return (
@@ -206,7 +219,7 @@ function parseLoose(text: string | undefined): number | null {
 }
 
 /** Calorie target with a one-tap estimate from the body data (Mifflin-St Jeor × 1.55). */
-export function CaloriesField({ idPrefix }: FieldProps) {
+export function CaloriesField({ idPrefix }: Readonly<FieldProps>) {
   const { control, register, setValue, formState } = useFormContext<ProfileFormValues>()
   const [sex, ageYears, heightCm, weightKg] = useWatch({
     control,
@@ -264,7 +277,7 @@ export function CaloriesField({ idPrefix }: FieldProps) {
   )
 }
 
-export function BioField({ idPrefix }: FieldProps) {
+export function BioField({ idPrefix }: Readonly<FieldProps>) {
   const { register, formState, control } = useFormContext<ProfileFormValues>()
   const bio = useWatch({ control, name: 'bio' })
   const { id, errorId, hintId } = ids(idPrefix, 'bio')

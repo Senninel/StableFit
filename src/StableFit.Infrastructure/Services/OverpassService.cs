@@ -60,10 +60,10 @@ public sealed class OverpassService : IOverpassService
                 if (elements is not null)
                     return ToGyms(elements);
             }
-            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
             {
                 // Our own timeout, not the caller giving up: try the next server.
-                _logger.LogWarning("Overpass server {Endpoint} timed out.", endpoint);
+                _logger.LogWarning(ex, "Overpass server {Endpoint} timed out.", endpoint);
             }
             catch (HttpRequestException ex)
             {

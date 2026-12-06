@@ -6,7 +6,7 @@ interface PageHeaderProps {
   actions?: ReactNode
 }
 
-export function PageHeader({ title, description, actions }: PageHeaderProps) {
+export function PageHeader({ title, description, actions }: Readonly<PageHeaderProps>) {
   return (
     <header className="flex items-start justify-between gap-4">
       <div className="min-w-0">

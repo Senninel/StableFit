@@ -45,7 +45,7 @@ export function ChoiceChips<T extends number>({
   firstChipRef,
   onBlur,
   ...aria
-}: ChoiceChipsProps<T>) {
+}: Readonly<ChoiceChipsProps<T>>) {
   const byKey = new Map(options.map((o) => [String(o.value), o.value]))
 
   return (
@@ -67,78 +67,96 @@ export function ChoiceChips<T extends number>({
       )}
       {...aria}
     >
-      {options.map((option, index) => {
-        const Icon = option.icon
-        return (
-          <Toggle
-            key={option.value}
-            value={String(option.value)}
-            ref={index === 0 ? firstChipRef : undefined}
-            aria-label={option.short ? option.label : undefined}
-            className={cn(
-              'group/chip flex min-h-11 items-center gap-2 rounded-lg border text-base font-medium transition-colors duration-100 outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50',
-              'border-input bg-transparent text-foreground hover:bg-muted dark:bg-input/30',
-              // The dark: variants repeat the fill: dark:bg-input/30 above would otherwise win.
-              'data-[pressed]:border-primary data-[pressed]:bg-primary data-[pressed]:text-primary-foreground data-[pressed]:hover:bg-primary/90 dark:data-[pressed]:bg-primary dark:data-[pressed]:hover:bg-primary/90',
-              invalid && 'border-destructive',
-              variant === 'cards' && 'w-full px-4 py-3 text-left',
-              variant === 'chips' && 'px-4',
-              variant === 'days' && 'min-w-11 justify-center gap-0.5 px-0 sm:gap-2 sm:px-4',
-            )}
-          >
-            {variant === 'cards' ? (
-              Icon ? (
-                <Icon aria-hidden="true" className="size-6 shrink-0 opacity-90" />
-              ) : null
-            ) : Icon ? (
-              // Selected: the check takes the icon's place, so the chip keeps its width.
-              <>
-                <Icon
-                  aria-hidden="true"
-                  className="size-5 shrink-0 opacity-90 group-data-[pressed]/chip:hidden"
-                />
-                <CheckIcon
-                  aria-hidden="true"
-                  className="hidden size-5 shrink-0 group-data-[pressed]/chip:block"
-                />
-              </>
-            ) : (
-              <CheckIcon
-                aria-hidden="true"
-                className={cn(
-                  'hidden shrink-0 group-data-[pressed]/chip:block',
-                  variant === 'days' ? 'size-3.5 sm:size-4' : 'size-4',
-                )}
-              />
-            )}
-            {variant === 'cards' ? (
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span>{option.label}</span>
-                {option.description ? (
-                  <span className="text-sm font-normal opacity-80">{option.description}</span>
-                ) : null}
-              </span>
-            ) : option.short ? (
-              <>
-                <span aria-hidden="true" className="sm:hidden">
-                  {option.short}
-                </span>
-                <span aria-hidden="true" className="hidden sm:inline">
-                  {option.label}
-                </span>
-              </>
-            ) : (
-              option.label
-            )}
-            {variant === 'cards' ? (
-              <CheckIcon
-                aria-hidden="true"
-                className="invisible size-5 shrink-0 group-data-[pressed]/chip:visible"
-              />
-            ) : null}
-          </Toggle>
-        )
-      })}
+      {options.map((option, index) => (
+        <Toggle
+          key={option.value}
+          value={String(option.value)}
+          ref={index === 0 ? firstChipRef : undefined}
+          aria-label={option.short ? option.label : undefined}
+          className={cn(
+            'group/chip flex min-h-11 items-center gap-2 rounded-lg border text-base font-medium transition-colors duration-100 outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50',
+            'border-input bg-transparent text-foreground hover:bg-muted dark:bg-input/30',
+            // The dark: variants repeat the fill: dark:bg-input/30 above would otherwise win.
+            'data-[pressed]:border-primary data-[pressed]:bg-primary data-[pressed]:text-primary-foreground data-[pressed]:hover:bg-primary/90 dark:data-[pressed]:bg-primary dark:data-[pressed]:hover:bg-primary/90',
+            invalid && 'border-destructive',
+            variant === 'cards' && 'w-full px-4 py-3 text-left',
+            variant === 'chips' && 'px-4',
+            variant === 'days' && 'min-w-11 justify-center gap-0.5 px-0 sm:gap-2 sm:px-4',
+          )}
+        >
+          <LeadingMark variant={variant} icon={option.icon} />
+          <ChipText variant={variant} option={option} />
+          {variant === 'cards' ? (
+            <CheckIcon
+              aria-hidden="true"
+              className="invisible size-5 shrink-0 group-data-[pressed]/chip:visible"
+            />
+          ) : null}
+        </Toggle>
+      ))}
     </ToggleGroup>
   )
+}
+
+type Variant = NonNullable<ChoiceChipsProps<number>['variant']>
+
+/**
+ * Before the text. Cards: their icon (the check sits on the right). Chips with an icon: the
+ * check takes the icon's place when selected, so the chip keeps its width. Chips without an
+ * icon: a check that only shows when selected.
+ */
+function LeadingMark({ variant, icon: Icon }: Readonly<{ variant: Variant; icon?: LucideIcon }>) {
+  if (variant === 'cards') {
+    return Icon ? <Icon aria-hidden="true" className="size-6 shrink-0 opacity-90" /> : null
+  }
+  if (Icon) {
+    return (
+      <>
+        <Icon
+          aria-hidden="true"
+          className="size-5 shrink-0 opacity-90 group-data-[pressed]/chip:hidden"
+        />
+        <CheckIcon
+          aria-hidden="true"
+          className="hidden size-5 shrink-0 group-data-[pressed]/chip:block"
+        />
+      </>
+    )
+  }
+  return (
+    <CheckIcon
+      aria-hidden="true"
+      className={cn(
+        'hidden shrink-0 group-data-[pressed]/chip:block',
+        variant === 'days' ? 'size-3.5 sm:size-4' : 'size-4',
+      )}
+    />
+  )
+}
+
+/** Cards: label plus description. Chips with a short form: short on phones, full label from sm. */
+function ChipText({ variant, option }: Readonly<{ variant: Variant; option: ChipOption<number> }>) {
+  if (variant === 'cards') {
+    return (
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span>{option.label}</span>
+        {option.description ? (
+          <span className="text-sm font-normal opacity-80">{option.description}</span>
+        ) : null}
+      </span>
+    )
+  }
+  if (option.short) {
+    return (
+      <>
+        <span aria-hidden="true" className="sm:hidden">
+          {option.short}
+        </span>
+        <span aria-hidden="true" className="hidden sm:inline">
+          {option.label}
+        </span>
+      </>
+    )
+  }
+  return option.label
 }

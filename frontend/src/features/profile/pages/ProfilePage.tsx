@@ -35,7 +35,11 @@ import { mapProfileError } from '../server-errors'
 
 const ID = 'profile'
 
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+function Section({
+  id,
+  title,
+  children,
+}: Readonly<{ id: string; title: string; children: ReactNode }>) {
   return (
     <section
       aria-labelledby={id}
@@ -66,29 +70,36 @@ function ProfileSkeleton() {
 export default function ProfilePage() {
   const profile = useMyProfile()
 
+  let content: ReactNode
+  if (profile.isPending) {
+    content = <ProfileSkeleton />
+  } else if (profile.isError) {
+    content = (
+      <ErrorState
+        message="Nu am putut incarca profilul. Verifica conexiunea si incearca din nou."
+        onRetry={() => void profile.refetch()}
+      />
+    )
+  } else {
+    content = (
+      <>
+        {/* Remount when a field becomes required (first saved), so the schema follows. */}
+        <ProfileForm
+          key={Object.values(requiredFromSaved(profile.data)).join()}
+          profile={profile.data}
+        />
+        <PreferredGymCard profile={profile.data} />
+      </>
+    )
+  }
+
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <PageHeader
         title="Profil"
         description="Datele tale de antrenament. Le folosim pentru calorii si ca sa-ti gasim parteneri."
       />
-      {profile.isPending ? (
-        <ProfileSkeleton />
-      ) : profile.isError ? (
-        <ErrorState
-          message="Nu am putut incarca profilul. Verifica conexiunea si incearca din nou."
-          onRetry={() => void profile.refetch()}
-        />
-      ) : (
-        <>
-          {/* Remount when a field becomes required (first saved), so the schema follows. */}
-          <ProfileForm
-            key={Object.values(requiredFromSaved(profile.data)).join()}
-            profile={profile.data}
-          />
-          <PreferredGymCard profile={profile.data} />
-        </>
-      )}
+      {content}
     </div>
   )
 }
@@ -97,7 +108,7 @@ export default function ProfilePage() {
  * Migrated from Blazor Profile.razor (edit mode). The create mode moved to onboarding and
  * logout to the account menu.
  */
-function ProfileForm({ profile }: { profile: UserProfileDto }) {
+function ProfileForm({ profile }: Readonly<{ profile: UserProfileDto }>) {
   const { save, isPending } = useSaveProfile()
   const [formError, setFormError] = useState<string | null>(null)
   const [serverErrors] = useState<ServerFieldErrors>(() => new Map())

@@ -34,11 +34,12 @@ export function Stepper({
   decreaseLabel,
   increaseLabel,
   id,
-}: StepperProps) {
+}: Readonly<StepperProps>) {
   const clamp = (v: number) => Math.min(max, Math.max(min, v))
 
   return (
-    <div role="group" aria-label={label} id={id} className="flex items-center gap-3">
+    // <fieldset> has the implicit role "group"; min-w-0 undoes its browser min-width.
+    <fieldset aria-label={label} id={id} className="flex min-w-0 items-center gap-3">
       <Button
         type="button"
         variant="outline"
@@ -71,6 +72,6 @@ export function Stepper({
       >
         <PlusIcon aria-hidden="true" className="size-5" />
       </Button>
-    </div>
+    </fieldset>
   )
 }
