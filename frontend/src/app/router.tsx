@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, Navigate } from 'react-router'
 
 import { AppLayout } from './AppLayout'
 import { ComingSoonPage } from './ComingSoonPage'
@@ -54,7 +54,14 @@ export const router = createBrowserRouter([
                   Component: (await import('@/features/profile/pages/ProfilePage')).default,
                 }),
               },
-              { path: '/gyms', element: <ComingSoonPage title="Sala mea" /> },
+              {
+                path: '/sala-mea',
+                lazy: async () => ({
+                  Component: (await import('@/features/gyms/pages/GymsPage')).default,
+                }),
+              },
+              // Old address of the page (Blazor and earlier links).
+              { path: '/gyms', element: <Navigate to="/sala-mea" replace /> },
             ],
           },
         ],
