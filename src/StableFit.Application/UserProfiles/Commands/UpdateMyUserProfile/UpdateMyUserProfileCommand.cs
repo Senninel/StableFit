@@ -1,4 +1,5 @@
 using MediatR;
+using StableFit.Application.UserProfiles.Common;
 using StableFit.Domain.Enums;
 
 namespace StableFit.Application.UserProfiles.Commands.UpdateMyUserProfile;
@@ -11,4 +12,4 @@ public sealed record UpdateMyUserProfileCommand(
     double? WeightKg,
     int? HeightCm,
     BiologicalSex? BiologicalSex,
-    int? DailyCalorieTarget) : IRequest;
+    int? DailyCalorieTarget) : IRequest, IUserProfileDetails;

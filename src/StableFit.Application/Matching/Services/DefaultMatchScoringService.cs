@@ -1,4 +1,5 @@
-﻿using StableFit.Application.Matching.Interfaces;
+﻿using StableFit.Application.Common;
+using StableFit.Application.Matching.Interfaces;
 using StableFit.Domain.Entities;
 
 namespace StableFit.Application.Matching.Services;
@@ -74,7 +75,7 @@ public sealed class DefaultMatchScoringService : IMatchScoringService
     {
         if (a.PreferredGymLatitude is null || b.PreferredGymLatitude is null) return 0;
 
-        var km = HaversineKm(
+        var km = GeoDistance.HaversineKm(
             a.PreferredGymLatitude.Value, a.PreferredGymLongitude!.Value,
             b.PreferredGymLatitude.Value, b.PreferredGymLongitude!.Value);
 
@@ -85,16 +86,5 @@ public sealed class DefaultMatchScoringService : IMatchScoringService
             <= 5.0 => 10,
             _ => 0
         };
-    }
-
-    private static double HaversineKm(double lat1, double lon1, double lat2, double lon2)
-    {
-        const double R = 6371;
-        var dLat = (lat2 - lat1) * Math.PI / 180;
-        var dLon = (lon2 - lon1) * Math.PI / 180;
-        var a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2)
-              + Math.Cos(lat1 * Math.PI / 180) * Math.Cos(lat2 * Math.PI / 180)
-              * Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
-        return R * 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
     }
 }

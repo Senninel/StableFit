@@ -41,9 +41,12 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
             problemDetails = new ProblemDetails
             {
                 Status = baseEx.StatusCode,
-                Type = baseEx.StatusCode == 409
-                    ? "https://tools.ietf.org/html/rfc7231#section-6.5.8"
-                    : "https://tools.ietf.org/html/rfc7231#section-6.5",
+                Type = baseEx.StatusCode switch
+                {
+                    409 => "https://tools.ietf.org/html/rfc7231#section-6.5.8",
+                    503 => "https://tools.ietf.org/html/rfc7231#section-6.6.4",
+                    _ => "https://tools.ietf.org/html/rfc7231#section-6.5"
+                },
                 Title = baseEx.ErrorCode,
                 Detail = baseEx.Message
             };

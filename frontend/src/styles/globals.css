@@ -1,0 +1,123 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource-variable/inter';
+@import '@fontsource/barlow-condensed/600.css';
+@import '@fontsource/barlow-condensed/700.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Barlow Condensed', 'Inter Variable', ui-sans-serif, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-tint: var(--primary-tint);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Crimson Deep (approved 2026-12-05). Light values; dark mode is the default via <html class="dark">. */
+:root {
+  --background: #f7f5f5;
+  --foreground: #1a1213;
+  --card: #ffffff;
+  --card-foreground: #1a1213;
+  --popover: #ffffff;
+  --popover-foreground: #1a1213;
+  --muted: #efeaea;
+  --muted-foreground: #6b5f61;
+  --accent: #efeaea;
+  --accent-foreground: #1a1213;
+  /* shadcn's secondary surface: same as muted. */
+  --secondary: #efeaea;
+  --secondary-foreground: #1a1213;
+  --border: #e0d8d9;
+  --input: #e0d8d9;
+  --primary: #c8102e;
+  --primary-foreground: #ffffff;
+  --primary-tint: #b00e28;
+  --ring: #b00e28;
+  --destructive: #c42b1c;
+  --success: #15803d;
+  --warning: #a16207;
+  --radius: 0.75rem;
+  color-scheme: light;
+}
+
+.dark {
+  --background: #0d0b0c;
+  --foreground: #f1ecec;
+  --card: #171314;
+  --card-foreground: #f1ecec;
+  --popover: #171314;
+  --popover-foreground: #f1ecec;
+  --muted: #221c1e;
+  --muted-foreground: #a89c9e;
+  --accent: #221c1e;
+  --accent-foreground: #f1ecec;
+  --secondary: #221c1e;
+  --secondary-foreground: #f1ecec;
+  --border: #33292c;
+  --input: #33292c;
+  --primary: #c8102e;
+  --primary-foreground: #ffffff;
+  --primary-tint: #ff5468;
+  --ring: #ff5468;
+  --destructive: #f97066;
+  --success: #22c55e;
+  --warning: #facc15;
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    /* Focus and in-page links scroll fields clear of the sticky header (56px, plus room for the field label) and, on phones,
+       the tab bar (64px) plus a sticky form action bar (~70px). */
+    scroll-padding-top: calc(3.5rem + env(safe-area-inset-top) + 2.5rem);
+    scroll-padding-bottom: calc(8.5rem + env(safe-area-inset-bottom) + 1rem);
+  }
+  @media (width >= 48rem) {
+    html {
+      scroll-padding-top: 6.5rem;
+      scroll-padding-bottom: 1rem;
+    }
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
+  }
+}

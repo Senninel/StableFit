@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using StableFit.Domain.Entities;
 using StableFit.Domain.Enums;
+using StableFit.Infrastructure.Identity;
 
 namespace StableFit.Infrastructure.Persistence.Configurations;
 
@@ -25,6 +26,13 @@ public sealed class UserProfileConfiguration : IEntityTypeConfiguration<UserProf
         builder.HasIndex(x => x.UserId)
             .IsUnique()
             .HasDatabaseName("ux_user_profiles_user_id");
+
+        // One profile per Identity account; deleting the account deletes its profile.
+        builder.HasOne<AppUser>()
+            .WithOne()
+            .HasForeignKey<UserProfile>(x => x.UserId)
+            .OnDelete(DeleteBehavior.Cascade)
+            .HasConstraintName("fk_user_profiles_users_user_id");
 
         builder.Property(x => x.Username)
             .HasColumnName("username")

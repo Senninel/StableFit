@@ -8,17 +8,33 @@ using StableFit.Infrastructure.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    // Document C# nullability: non-nullable reference properties become required and non-null,
+    // so generated clients (orval) get exact types instead of `string | null | undefined` everywhere.
+    options.SupportNonNullableReferenceTypes();
+    options.NonNullableReferenceTypesAsRequired();
+    // A nullable enum (BiologicalSex?, FitnessGoal?) is a $ref, and OpenAPI 3.0 ignores
+    // `nullable` next to a bare $ref, so the spec claimed it was never null. allOf: [$ref] keeps
+    // `nullable: true` (orval: `BiologicalSex | null`) and the named enum schemas.
+    options.UseAllOfToExtendReferenceSchemas();
+});
 builder.Services.AddControllers();
 builder.Services.AddCors();
 
-// Enforce Secure cookie flag at the middleware level.
-// Production: Always (requires HTTPS). Development: SameAsRequest (allows HTTP for local dev).
+// Secure cookie flag. Production: Always (requires HTTPS).
+// Development: Secure only on HTTPS requests. SameAsRequest alone never *clears* the Secure = true
+// that AuthController sets, and browsers keep Secure cookies over plain HTTP only on localhost,
+// so the dev frontend opened from a phone (http://<PC IP>:5173) could not sign in.
+var isDevelopment = builder.Environment.IsDevelopment();
 builder.Services.Configure<CookiePolicyOptions>(options =>
 {
-    options.Secure = builder.Environment.IsDevelopment()
-        ? CookieSecurePolicy.SameAsRequest
-        : CookieSecurePolicy.Always;
+    options.Secure = isDevelopment ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+    if (!isDevelopment) return;
+    options.OnAppendCookie = context =>
+        context.CookieOptions.Secure = context.Context.Request.IsHttps;
+    options.OnDeleteCookie = context =>
+        context.CookieOptions.Secure = context.Context.Request.IsHttps;
 });
 
 builder.Services.AddHttpContextAccessor();

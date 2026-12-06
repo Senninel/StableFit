@@ -2,6 +2,7 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -52,29 +53,44 @@ public static class DependencyInjection
         services.AddOptions<MatchingRunOptions>();
         services.AddScoped<IMatchingRunBuilder, MatchingRunBuilder>();
 
-        // Overpass API HTTP client (Weeks 9-10) — no API key required
-        services.AddHttpClient<IOverpassService, OverpassService>(client =>
+        // Overpass API (OpenStreetMap gyms), no API key. Servers and time budgets come from the
+        // "Overpass" section; startup fails if the endpoint list is empty or not absolute URLs.
+        services.AddOptions<OverpassSettings>()
+            .Bind(configuration.GetSection(OverpassSettings.SectionName))
+            .Validate(s => s.HasValidEndpoints(),
+                "Overpass:Endpoints must list at least one absolute http(s) URL.")
+            .ValidateOnStart();
+
+        // The typed client is the concrete OverpassService (it sends to full endpoint URLs, so no
+        // BaseAddress). Its own timeout is off: OverpassService enforces the per-server and
+        // total budgets itself, and a 30 s HttpClient timeout would cut a 35 s budget short.
+        services.AddHttpClient<OverpassService>(client =>
         {
-            client.BaseAddress = new Uri("https://overpass-api.de/");
-            client.Timeout = TimeSpan.FromSeconds(30);
+            client.Timeout = Timeout.InfiniteTimeSpan;
             client.DefaultRequestHeaders.UserAgent.ParseAdd("StableFit/1.0 (thesis project)");
         });
+
+        // Callers get the caching wrapper around it (scoped, like the typed client it wraps).
+        services.AddMemoryCache();
+        services.AddScoped<IOverpassService>(sp => new CachedOverpassService(
+            sp.GetRequiredService<OverpassService>(),
+            sp.GetRequiredService<IMemoryCache>()));
 
         // Spoonacular food API (Weeks 9-10)
         var spoonacularApiKey = configuration["SPOONACULAR_API_KEY"]
             ?? configuration["Spoonacular:ApiKey"]
             ?? string.Empty;
+        var spoonacularBaseUrl = RequiredSetting(configuration, "Spoonacular:BaseUrl");
 
         services.AddHttpClient<INutritionApiService, SpoonacularService>(client =>
         {
-            client.BaseAddress = new Uri("https://api.spoonacular.com/");
+            client.BaseAddress = new Uri(spoonacularBaseUrl);
             client.DefaultRequestHeaders.Add("x-api-key", spoonacularApiKey);
         });
 
         // AI microservice HTTP client (Weeks 8-9)
         var aiBaseUrl = configuration["AI_SERVICE_URL"]
-            ?? configuration["AiService:BaseUrl"]
-            ?? "http://localhost:8001";
+            ?? RequiredSetting(configuration, "AiService:BaseUrl");
 
         services.AddHttpClient<IAiAnalysisService, AiAnalysisService>(client =>
         {
@@ -172,4 +188,10 @@ public static class DependencyInjection
         throw new InvalidOperationException(
             "Database is not configured. Set POSTGRES_HOST/PORT/DB/USER/PASSWORD env vars or configure ConnectionStrings:StableFit.");
     }
+
+    /// <summary>Reads a setting that appsettings.json always provides (base URLs live there, not in code).</summary>
+    private static string RequiredSetting(IConfiguration configuration, string key) =>
+        configuration[key] is { Length: > 0 } value
+            ? value
+            : throw new InvalidOperationException($"Setting '{key}' is not configured (see appsettings.json).");
 }

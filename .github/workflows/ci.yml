@@ -42,7 +42,7 @@ jobs:
       env:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      run: dotnet sonarscanner begin /k:"Senninel_StableFit" /o:"senninel" /d:sonar.host.url="https://sonarcloud.io" /d:sonar.exclusions="**/Migrations/**,**/launchSettings.json" /d:sonar.coverage.exclusions="**/Migrations/**,**/Program.cs,**/DependencyInjection.cs,**/*Configuration.cs,**/tests/**,**/*Dto.cs,**/*Dtos.cs,**/*Request.cs,**/*Models.cs,**/Exceptions/**,**/Settings/**,**/*.razor,**/Controllers/**" /d:sonar.cs.opencover.reportsPaths="**/coverage.opencover.xml" /d:sonar.cs.cobertura.reportsPaths="**/coverage.cobertura.xml" /d:sonar.verbose=true /d:sonar.token="$SONAR_TOKEN"
+      run: dotnet sonarscanner begin /k:"Senninel_StableFit" /o:"senninel" /d:sonar.host.url="https://sonarcloud.io" /d:sonar.exclusions="**/Migrations/**,**/launchSettings.json,frontend/src/api/generated/**" /d:sonar.coverage.exclusions="**/Migrations/**,**/Program.cs,**/DependencyInjection.cs,**/*Configuration.cs,**/tests/**,**/*Dto.cs,**/*Dtos.cs,**/*Request.cs,**/*Models.cs,**/Exceptions/**,**/Settings/**,**/*.razor,**/Controllers/**,frontend/e2e/**,frontend/src/**/*.test.ts,frontend/src/**/*.test.tsx,frontend/src/test/**,frontend/src/main.tsx,frontend/*.config.ts,frontend/*.config.js" /d:sonar.javascript.lcov.reportPaths="frontend/coverage/lcov.info" /d:sonar.cs.opencover.reportsPaths="**/coverage.opencover.xml" /d:sonar.cs.cobertura.reportsPaths="**/coverage.cobertura.xml" /d:sonar.verbose=true /d:sonar.token="$SONAR_TOKEN"
           
     - name: Build
       run: |
@@ -68,20 +68,69 @@ jobs:
         if [ -n "$COVERAGE_FILE" ]; then
           head -n 30 "$COVERAGE_FILE"
         else
-          echo "ERROR: No opencover file found! Checking for cobertura..."
+          echo "ERROR: No opencover file found! Checking for cobertura..." >&2
           COB_FILE=$(find . -name "*cobertura.xml" -type f | head -n 1)
           if [ -n "$COB_FILE" ]; then
             head -n 30 "$COB_FILE"
           else
-            echo "ERROR: No coverage files found at all!"
+            echo "ERROR: No coverage files found at all!" >&2
           fi
         fi
+
+    # The Sonar scan of the whole repo (C# and TypeScript) finishes in "SonarCloud End", so the
+    # frontend coverage report (frontend/coverage/lcov.info) must exist before that step.
+    - name: Setup Node
+      uses: actions/setup-node@v4
+      with:
+        node-version-file: frontend/.nvmrc
+        cache: npm
+        cache-dependency-path: frontend/package-lock.json
+
+    - name: Frontend tests with coverage
+      working-directory: frontend
+      run: |
+        npm ci --ignore-scripts
+        npm run test:coverage
 
     - name: SonarCloud End
       env:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
+
+  frontend:
+    name: Frontend (React)
+    runs-on: ubuntu-latest
+    # No e2e (Playwright) here: those tests need the full Docker stack
+    # (API, PostgreSQL, AI service) running, so they stay a local check.
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        # --ignore-scripts: no package can run its own install script on the CI machine
+        run: npm ci --ignore-scripts
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm run test
+
+      - name: Build
+        run: npm run build
 
   docker:
     name: Docker Services
