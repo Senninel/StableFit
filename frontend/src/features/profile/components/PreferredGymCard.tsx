@@ -34,7 +34,7 @@ export function PreferredGymCard({ profile }: { profile: UserProfileDto }) {
             </div>
           </div>
           <div className="flex shrink-0 gap-2">
-            <Link to="/gyms" className={buttonVariants({ variant: 'outline' })}>
+            <Link to="/sala-mea" className={buttonVariants({ variant: 'outline' })}>
               Schimba sala
             </Link>
             <Button
@@ -53,7 +53,7 @@ export function PreferredGymCard({ profile }: { profile: UserProfileDto }) {
           <p className="text-base text-muted-foreground">
             Nu ai ales o sala. Cu o sala aleasa iti gasim parteneri mai aproape.
           </p>
-          <Link to="/gyms" className={buttonVariants({ variant: 'outline' })}>
+          <Link to="/sala-mea" className={buttonVariants({ variant: 'outline' })}>
             <MapPinIcon aria-hidden="true" />
             Alege o sala
           </Link>

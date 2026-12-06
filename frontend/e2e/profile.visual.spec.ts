@@ -279,7 +279,7 @@ test('profile: loads saved data, validates, saves, clears the gym with undo', as
   expect(await getMyProfile(page)).toMatchObject({ preferredGymName: gym.name })
 
   await page.getByRole('link', { name: 'Schimba sala' }).click()
-  await expect(page).toHaveURL(/\/gyms$/)
+  await expect(page).toHaveURL(/\/sala-mea$/)
 })
 
 test('profile: error state when the profile cannot load', async ({ page }) => {

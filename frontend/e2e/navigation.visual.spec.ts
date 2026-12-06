@@ -43,6 +43,6 @@ test('navigation: tab bar on phones, sidebar on desktop, account menu, placehold
   await expect(page.getByRole('menuitem')).toHaveText(['Profil', 'Sala mea', 'Iesi din cont'])
   await shot(page, 'nav-3-account-menu')
   await page.getByRole('menuitem', { name: 'Sala mea' }).click()
-  await expect(page).toHaveURL(/\/gyms$/)
+  await expect(page).toHaveURL(/\/sala-mea$/)
   await expect(page.getByRole('heading', { name: 'Sala mea' })).toBeVisible()
 })
