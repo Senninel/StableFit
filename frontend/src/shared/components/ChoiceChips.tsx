@@ -31,8 +31,8 @@ interface ChoiceChipsProps<T extends number> {
 
 /**
  * Chips for a few fixed options (Base UI ToggleGroup: each chip is a button with
- * `aria-pressed`, arrow keys move between them). Selected chips use the crimson fill with a
- * check icon, so the state never depends on colour alone.
+ * `aria-pressed`, arrow keys move between them). Every selected chip shows a check icon as
+ * well as the crimson fill, so the state never depends on colour alone.
  */
 export function ChoiceChips<T extends number>({
   options,
@@ -82,17 +82,34 @@ export function ChoiceChips<T extends number>({
               invalid && 'border-destructive',
               variant === 'cards' && 'w-full px-4 py-3 text-left',
               variant === 'chips' && 'px-4',
-              variant === 'days' && 'min-w-11 justify-center px-0 sm:px-4',
+              variant === 'days' && 'min-w-11 justify-center gap-0.5 px-0 sm:gap-2 sm:px-4',
             )}
           >
-            {Icon ? (
-              <Icon aria-hidden="true" className="size-6 shrink-0 opacity-90" />
-            ) : variant !== 'days' ? (
+            {variant === 'cards' ? (
+              Icon ? (
+                <Icon aria-hidden="true" className="size-6 shrink-0 opacity-90" />
+              ) : null
+            ) : Icon ? (
+              // Selected: the check takes the icon's place, so the chip keeps its width.
+              <>
+                <Icon
+                  aria-hidden="true"
+                  className="size-5 shrink-0 opacity-90 group-data-[pressed]/chip:hidden"
+                />
+                <CheckIcon
+                  aria-hidden="true"
+                  className="hidden size-5 shrink-0 group-data-[pressed]/chip:block"
+                />
+              </>
+            ) : (
               <CheckIcon
                 aria-hidden="true"
-                className="hidden size-4 shrink-0 group-data-[pressed]/chip:block"
+                className={cn(
+                  'hidden shrink-0 group-data-[pressed]/chip:block',
+                  variant === 'days' ? 'size-3.5 sm:size-4' : 'size-4',
+                )}
               />
-            ) : null}
+            )}
             {variant === 'cards' ? (
               <span className="flex min-w-0 flex-1 flex-col">
                 <span>{option.label}</span>
