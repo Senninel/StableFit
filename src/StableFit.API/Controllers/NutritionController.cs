@@ -28,23 +28,31 @@ public sealed class NutritionController : ControllerBase
         _sender = sender;
     }
 
-    /// <summary>Searches Spoonacular for food ingredients matching the query.</summary>
+    /// <summary>
+    /// Searches Spoonacular for food ingredients matching the query. A blank query is rejected by
+    /// SearchFoodQueryValidator (400 ValidationProblemDetails). 503 ProblemDetails when
+    /// Spoonacular fails; its title is QUOTA_EXCEEDED when the daily quota is used up.
+    /// </summary>
     [HttpGet("search")]
     [ProducesResponseType<IReadOnlyList<FoodSearchResultDto>>(StatusCodes.Status200OK)]
-    [ProducesResponseType<string>(StatusCodes.Status400BadRequest)] // plain message, not ProblemDetails
-    public async Task<ActionResult<IReadOnlyList<FoodSearchResultDto>>> SearchFood([FromQuery] string query, CancellationToken ct)
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]
+    public async Task<ActionResult<IReadOnlyList<FoodSearchResultDto>>> SearchFood([FromQuery] string? query, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(query))
-            return BadRequest("Query is required.");
-
-        var results = await _sender.Send(new SearchFoodQuery(query), ct);
+        // Nullable on purpose: a missing or empty query reaches the validator, so every bad
+        // query gets the same ValidationProblemDetails instead of a model-binding error.
+        var results = await _sender.Send(new SearchFoodQuery(query ?? string.Empty), ct);
         return Ok(results);
     }
 
-    /// <summary>Returns nutrition data for a Spoonacular ingredient at a given gram amount.</summary>
+    /// <summary>
+    /// Returns nutrition data for a Spoonacular ingredient at a given gram amount. 503
+    /// ProblemDetails when Spoonacular fails (title QUOTA_EXCEEDED when the daily quota is used up).
+    /// </summary>
     [HttpGet("food/{spoonacularId:int}")]
     [ProducesResponseType<FoodNutritionDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]
     public async Task<ActionResult<FoodNutritionDto>> GetFoodNutrition(int spoonacularId, [FromQuery] double grams = 100, CancellationToken ct = default)
     {
         var nutrition = await _sender.Send(new GetFoodNutritionQuery(spoonacularId, grams), ct);

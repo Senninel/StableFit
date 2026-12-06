@@ -93,17 +93,17 @@ export type getApiNutritionSearchResponse200TextJson = {
 }
 
 export type getApiNutritionSearchResponse400TextPlain = {
-  data: string
+  data: ValidationProblemDetails
   status: 400
 }
 
 export type getApiNutritionSearchResponse400ApplicationJson = {
-  data: string
+  data: ValidationProblemDetails
   status: 400
 }
 
 export type getApiNutritionSearchResponse400TextJson = {
-  data: string
+  data: ValidationProblemDetails
   status: 400
 }
 
@@ -112,10 +112,25 @@ export type getApiNutritionSearchResponse401 = {
   status: 401
 }
 
+export type getApiNutritionSearchResponse503TextPlain = {
+  data: ProblemDetails
+  status: 503
+}
+
+export type getApiNutritionSearchResponse503ApplicationJson = {
+  data: ProblemDetails
+  status: 503
+}
+
+export type getApiNutritionSearchResponse503TextJson = {
+  data: ProblemDetails
+  status: 503
+}
+
 export type getApiNutritionSearchResponseSuccess = (getApiNutritionSearchResponse200TextPlain | getApiNutritionSearchResponse200ApplicationJson | getApiNutritionSearchResponse200TextJson) & {
   headers: Headers;
 };
-export type getApiNutritionSearchResponseError = (getApiNutritionSearchResponse400TextPlain | getApiNutritionSearchResponse400ApplicationJson | getApiNutritionSearchResponse400TextJson | getApiNutritionSearchResponse401) & {
+export type getApiNutritionSearchResponseError = (getApiNutritionSearchResponse400TextPlain | getApiNutritionSearchResponse400ApplicationJson | getApiNutritionSearchResponse400TextJson | getApiNutritionSearchResponse401 | getApiNutritionSearchResponse503TextPlain | getApiNutritionSearchResponse503ApplicationJson | getApiNutritionSearchResponse503TextJson) & {
   headers: Headers;
 };
 
@@ -158,7 +173,7 @@ export const getGetApiNutritionSearchQueryKey = (params?: GetApiNutritionSearchP
     }
 
 
-export const getGetApiNutritionSearchQueryOptions = <TData = Awaited<ReturnType<typeof getApiNutritionSearch>>, TError = string | void>(params?: GetApiNutritionSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiNutritionSearch>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetApiNutritionSearchQueryOptions = <TData = Awaited<ReturnType<typeof getApiNutritionSearch>>, TError = ValidationProblemDetails | void | ProblemDetails>(params?: GetApiNutritionSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiNutritionSearch>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -177,10 +192,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetApiNutritionSearchQueryResult = NonNullable<Awaited<ReturnType<typeof getApiNutritionSearch>>>
-export type GetApiNutritionSearchQueryError = string | void
+export type GetApiNutritionSearchQueryError = ValidationProblemDetails | void | ProblemDetails
 
 
-export function useGetApiNutritionSearch<TData = Awaited<ReturnType<typeof getApiNutritionSearch>>, TError = string | void>(
+export function useGetApiNutritionSearch<TData = Awaited<ReturnType<typeof getApiNutritionSearch>>, TError = ValidationProblemDetails | void | ProblemDetails>(
  params: undefined |  GetApiNutritionSearchParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiNutritionSearch>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiNutritionSearch>>,
@@ -190,7 +205,7 @@ export function useGetApiNutritionSearch<TData = Awaited<ReturnType<typeof getAp
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiNutritionSearch<TData = Awaited<ReturnType<typeof getApiNutritionSearch>>, TError = string | void>(
+export function useGetApiNutritionSearch<TData = Awaited<ReturnType<typeof getApiNutritionSearch>>, TError = ValidationProblemDetails | void | ProblemDetails>(
  params?: GetApiNutritionSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiNutritionSearch>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiNutritionSearch>>,
@@ -200,11 +215,11 @@ export function useGetApiNutritionSearch<TData = Awaited<ReturnType<typeof getAp
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiNutritionSearch<TData = Awaited<ReturnType<typeof getApiNutritionSearch>>, TError = string | void>(
+export function useGetApiNutritionSearch<TData = Awaited<ReturnType<typeof getApiNutritionSearch>>, TError = ValidationProblemDetails | void | ProblemDetails>(
  params?: GetApiNutritionSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiNutritionSearch>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiNutritionSearch<TData = Awaited<ReturnType<typeof getApiNutritionSearch>>, TError = string | void>(
+export function useGetApiNutritionSearch<TData = Awaited<ReturnType<typeof getApiNutritionSearch>>, TError = ValidationProblemDetails | void | ProblemDetails>(
  params?: GetApiNutritionSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiNutritionSearch>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -256,10 +271,25 @@ export type getApiNutritionFoodSpoonacularIdResponse404TextJson = {
   status: 404
 }
 
+export type getApiNutritionFoodSpoonacularIdResponse503TextPlain = {
+  data: ProblemDetails
+  status: 503
+}
+
+export type getApiNutritionFoodSpoonacularIdResponse503ApplicationJson = {
+  data: ProblemDetails
+  status: 503
+}
+
+export type getApiNutritionFoodSpoonacularIdResponse503TextJson = {
+  data: ProblemDetails
+  status: 503
+}
+
 export type getApiNutritionFoodSpoonacularIdResponseSuccess = (getApiNutritionFoodSpoonacularIdResponse200TextPlain | getApiNutritionFoodSpoonacularIdResponse200ApplicationJson | getApiNutritionFoodSpoonacularIdResponse200TextJson) & {
   headers: Headers;
 };
-export type getApiNutritionFoodSpoonacularIdResponseError = (getApiNutritionFoodSpoonacularIdResponse401 | getApiNutritionFoodSpoonacularIdResponse404TextPlain | getApiNutritionFoodSpoonacularIdResponse404ApplicationJson | getApiNutritionFoodSpoonacularIdResponse404TextJson) & {
+export type getApiNutritionFoodSpoonacularIdResponseError = (getApiNutritionFoodSpoonacularIdResponse401 | getApiNutritionFoodSpoonacularIdResponse404TextPlain | getApiNutritionFoodSpoonacularIdResponse404ApplicationJson | getApiNutritionFoodSpoonacularIdResponse404TextJson | getApiNutritionFoodSpoonacularIdResponse503TextPlain | getApiNutritionFoodSpoonacularIdResponse503ApplicationJson | getApiNutritionFoodSpoonacularIdResponse503TextJson) & {
   headers: Headers;
 };
 

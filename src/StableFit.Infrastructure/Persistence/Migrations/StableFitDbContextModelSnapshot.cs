@@ -596,6 +596,16 @@ namespace StableFit.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("StableFit.Domain.Entities.NutritionEntry", b =>
+                {
+                    b.HasOne("StableFit.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_nutrition_entries_users_user_id");
+                });
+
             modelBuilder.Entity("StableFit.Domain.Entities.UserProfile", b =>
                 {
                     b.HasOne("StableFit.Infrastructure.Identity.AppUser", null)

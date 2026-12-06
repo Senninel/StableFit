@@ -11,7 +11,7 @@ import { Toaster as Sonner, type ToasterProps } from 'sonner'
 import { useTheme } from '@/shared/lib/theme-context'
 
 // shadcn's Sonner wrapper, adapted to read the theme from our own ThemeProvider (no next-themes).
-function Toaster(props: ToasterProps) {
+function Toaster(props: Readonly<ToasterProps>) {
   const { theme } = useTheme()
 
   return (
