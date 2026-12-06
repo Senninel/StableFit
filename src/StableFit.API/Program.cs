@@ -22,13 +22,19 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddControllers();
 builder.Services.AddCors();
 
-// Enforce Secure cookie flag at the middleware level.
-// Production: Always (requires HTTPS). Development: SameAsRequest (allows HTTP for local dev).
+// Secure cookie flag. Production: Always (requires HTTPS).
+// Development: Secure only on HTTPS requests. SameAsRequest alone never *clears* the Secure = true
+// that AuthController sets, and browsers keep Secure cookies over plain HTTP only on localhost,
+// so the dev frontend opened from a phone (http://<PC IP>:5173) could not sign in.
+var isDevelopment = builder.Environment.IsDevelopment();
 builder.Services.Configure<CookiePolicyOptions>(options =>
 {
-    options.Secure = builder.Environment.IsDevelopment()
-        ? CookieSecurePolicy.SameAsRequest
-        : CookieSecurePolicy.Always;
+    options.Secure = isDevelopment ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+    if (!isDevelopment) return;
+    options.OnAppendCookie = context =>
+        context.CookieOptions.Secure = context.Context.Request.IsHttps;
+    options.OnDeleteCookie = context =>
+        context.CookieOptions.Secure = context.Context.Request.IsHttps;
 });
 
 builder.Services.AddHttpContextAccessor();
