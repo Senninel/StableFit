@@ -1,8 +1,9 @@
 import { Toggle } from '@base-ui/react/toggle'
 import { ToggleGroup } from '@base-ui/react/toggle-group'
-import { cn } from 'cn'
 import { CheckIcon, type LucideIcon } from 'lucide-react'
 import type { Ref } from 'react'
+
+import { cn } from '@/shared/lib/utils'
 
 export interface ChipOption<T extends number> {
   value: T

@@ -1,5 +1,6 @@
-import { cn } from 'cn'
 import { NavLink } from 'react-router'
+
+import { cn } from '@/shared/lib/utils'
 
 import { NAV_ITEMS, TAB_ITEMS } from './navigation'
 
