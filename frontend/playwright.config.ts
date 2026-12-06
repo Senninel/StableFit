@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test'
 
-// Visual/state checks against the real dev stack: Vite on http://localhost:5173 and the API
-// from docker compose on http://localhost:5225. Screenshots land in e2e/screenshots (git-ignored).
+// Visual/state checks against the real dev stack: Vite on http://localhost:5173, which proxies
+// /api to the API from docker compose on http://localhost:5225. Screenshots land in e2e/screenshots (git-ignored).
 export default defineConfig({
   testDir: 'e2e',
   // Deletes the e2e-…@exemplu.ro accounts the specs register (psql in the postgres container).
