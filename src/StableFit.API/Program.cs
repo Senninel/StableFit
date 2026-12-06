@@ -14,6 +14,10 @@ builder.Services.AddSwaggerGen(options =>
     // so generated clients (orval) get exact types instead of `string | null | undefined` everywhere.
     options.SupportNonNullableReferenceTypes();
     options.NonNullableReferenceTypesAsRequired();
+    // A nullable enum (BiologicalSex?, FitnessGoal?) is a $ref, and OpenAPI 3.0 ignores
+    // `nullable` next to a bare $ref, so the spec claimed it was never null. allOf: [$ref] keeps
+    // `nullable: true` (orval: `BiologicalSex | null`) and the named enum schemas.
+    options.UseAllOfToExtendReferenceSchemas();
 });
 builder.Services.AddControllers();
 builder.Services.AddCors();
