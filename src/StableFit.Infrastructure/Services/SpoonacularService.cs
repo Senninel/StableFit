@@ -1,10 +1,19 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Serialization;
+using StableFit.Application.Exceptions;
 using StableFit.Application.Interfaces;
 using StableFit.Application.Nutrition.DTOs;
 
 namespace StableFit.Infrastructure.Services;
 
+/// <summary>
+/// Spoonacular food API. A failed call is never turned into "no results": 402 (the free key's
+/// daily quota is used up) throws <see cref="QuotaExceededException"/>, any other failure
+/// (5xx, 401 bad key, 429, network, timeout) throws <see cref="ServiceUnavailableException"/>.
+/// Both become 503 ProblemDetails, told apart by their title. Only a 404 for an unknown
+/// ingredient id returns null (the controller answers 404).
+/// </summary>
 public sealed class SpoonacularService : INutritionApiService
 {
     private readonly HttpClient _httpClient;
@@ -17,10 +26,8 @@ public sealed class SpoonacularService : INutritionApiService
     public async Task<IReadOnlyList<FoodSearchResultDto>> SearchFoodsAsync(string query, CancellationToken cancellationToken = default)
     {
         var url = $"/food/ingredients/search?query={Uri.EscapeDataString(query)}&number=10";
-        var httpResponse = await _httpClient.GetAsync(url, cancellationToken);
-
-        if (!httpResponse.IsSuccessStatusCode)
-            return [];
+        using var httpResponse = await SendAsync(url, cancellationToken);
+        EnsureSuccess(httpResponse);
 
         var response = await httpResponse.Content.ReadFromJsonAsync<SpoonacularSearchResponse>(cancellationToken);
 
@@ -38,11 +45,14 @@ public sealed class SpoonacularService : INutritionApiService
 
     public async Task<FoodNutritionDto?> GetFoodNutritionAsync(int spoonacularId, double amountGrams, CancellationToken cancellationToken = default)
     {
-        var url = $"/food/ingredients/{spoonacularId}/information?amount={amountGrams}&unit=grams";
-        var httpResponse = await _httpClient.GetAsync(url, cancellationToken);
+        var amount = amountGrams.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var url = $"/food/ingredients/{spoonacularId}/information?amount={amount}&unit=grams";
+        using var httpResponse = await SendAsync(url, cancellationToken);
 
-        if (!httpResponse.IsSuccessStatusCode)
+        if (httpResponse.StatusCode == HttpStatusCode.NotFound)
             return null;
+
+        EnsureSuccess(httpResponse);
 
         var response = await httpResponse.Content.ReadFromJsonAsync<SpoonacularIngredientResponse>(cancellationToken);
 
@@ -57,6 +67,35 @@ public sealed class SpoonacularService : INutritionApiService
             GetNutrientAmount(nutrients, "Protein"),
             GetNutrientAmount(nutrients, "Carbohydrates"),
             GetNutrientAmount(nutrients, "Fat"));
+    }
+
+    private async Task<HttpResponseMessage> SendAsync(string url, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await _httpClient.GetAsync(url, cancellationToken);
+        }
+        catch (HttpRequestException)
+        {
+            throw new ServiceUnavailableException("The food database (Spoonacular) could not be reached.");
+        }
+        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            // HttpClient's own timeout, not the caller giving up.
+            throw new ServiceUnavailableException("The food database (Spoonacular) did not answer in time.");
+        }
+    }
+
+    private static void EnsureSuccess(HttpResponseMessage response)
+    {
+        if (response.IsSuccessStatusCode)
+            return;
+
+        if (response.StatusCode == HttpStatusCode.PaymentRequired)
+            throw new QuotaExceededException("The daily quota of the food database (Spoonacular) is used up.");
+
+        throw new ServiceUnavailableException(
+            $"The food database (Spoonacular) answered {(int)response.StatusCode}.");
     }
 
     private static double GetNutrientAmount(IEnumerable<SpoonacularNutrient> nutrients, string name)

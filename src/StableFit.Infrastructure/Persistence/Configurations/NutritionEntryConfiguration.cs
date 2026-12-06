@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using StableFit.Domain.Entities;
+using StableFit.Infrastructure.Identity;
 
 namespace StableFit.Infrastructure.Persistence.Configurations;
 
@@ -19,6 +20,13 @@ public sealed class NutritionEntryConfiguration : IEntityTypeConfiguration<Nutri
             .HasColumnName("user_id")
             .HasMaxLength(450)
             .IsRequired();
+
+        // Every diary row belongs to an Identity account; deleting the account deletes its diary.
+        builder.HasOne<AppUser>()
+            .WithMany()
+            .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Cascade)
+            .HasConstraintName("fk_nutrition_entries_users_user_id");
 
         builder.Property(x => x.Date)
             .HasColumnName("date")
