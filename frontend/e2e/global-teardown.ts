@@ -3,8 +3,9 @@ import { fileURLToPath } from 'node:url'
 
 // Removes every account the e2e suite registers (emails `e2e-…@exemplu.ro`, see helpers.ts),
 // including leftovers from aborted runs. Runs psql inside the docker compose `postgres` service.
-// Deleting the account is enough: user_profiles and every Identity table that references
-// AspNetUsers cascade on delete. The suite creates no diary entries or matches.
+// Deleting the account is enough: user_profiles, nutrition_entries (the nutrition spec adds
+// diary entries) and every Identity table that references AspNetUsers cascade on delete.
+// The suite creates no matches.
 const E2E_EMAIL_PATTERN = 'e2e-%@exemplu.ro'
 
 const SQL = `DELETE FROM "AspNetUsers" WHERE "Email" LIKE '${E2E_EMAIL_PATTERN}';`

@@ -5,8 +5,11 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 
 import { ThemeProvider } from '@/shared/components/ThemeProvider'
 
-/** Renders one page inside a memory router + fresh QueryClient. Other paths render a marker. */
-export function renderRoute(path: string, element: ReactElement) {
+/**
+ * Renders one page inside a memory router + fresh QueryClient. Other paths render a marker.
+ * `initialEntry` starts at another URL of the same route, e.g. with a query string.
+ */
+export function renderRoute(path: string, element: ReactElement, initialEntry: string = path) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
@@ -15,7 +18,7 @@ export function renderRoute(path: string, element: ReactElement) {
       { path, element },
       { path: '*', element: <p>Pagina: ruta alta</p> },
     ],
-    { initialEntries: [path] },
+    { initialEntries: [initialEntry] },
   )
   return {
     router,

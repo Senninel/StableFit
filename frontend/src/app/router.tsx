@@ -46,12 +46,17 @@ export const router = createBrowserRouter([
               },
               // Sections not migrated from Blazor yet.
               { path: '/workouts', element: <ComingSoonPage title="Antrenament" /> },
-              { path: '/nutrition', element: <ComingSoonPage title="Nutritie" /> },
               { path: '/partners', element: <ComingSoonPage title="Parteneri" /> },
               {
                 path: '/profile',
                 lazy: async () => ({
                   Component: (await import('@/features/profile/pages/ProfilePage')).default,
+                }),
+              },
+              {
+                path: '/nutrition',
+                lazy: async () => ({
+                  Component: (await import('@/features/nutrition/pages/NutritionPage')).default,
                 }),
               },
               {

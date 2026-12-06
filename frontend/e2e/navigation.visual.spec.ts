@@ -21,10 +21,11 @@ test('navigation: tab bar on phones, sidebar on desktop, account menu, placehold
   await checkLayout(page)
   await shot(page, 'nav-1-home')
 
-  await nav.getByRole('link', { name: 'Nutritie' }).click()
-  await expect(page).toHaveURL(/\/nutrition$/)
+  // Parteneri is still a placeholder (Nutritie is a real page now).
+  await nav.getByRole('link', { name: 'Parteneri' }).click()
+  await expect(page).toHaveURL(/\/partners$/)
   await expect(page.getByRole('heading', { name: 'In curand' })).toBeVisible()
-  await expect(nav.getByRole('link', { name: 'Nutritie' })).toHaveAttribute('aria-current', 'page')
+  await expect(nav.getByRole('link', { name: 'Parteneri' })).toHaveAttribute('aria-current', 'page')
   await checkLayout(page)
   await shot(page, 'nav-2-coming-soon')
 

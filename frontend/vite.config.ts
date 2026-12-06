@@ -39,6 +39,9 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     css: false,
+    // Romania's time zone (UTC+2/+3): date tests then catch the "after midnight the UTC date is
+    // still yesterday" bug, which a UTC machine (CI) would never show.
+    env: { TZ: 'Europe/Bucharest' },
     // `npm run test:coverage` writes coverage/lcov.info, which CI hands to SonarCloud.
     // Only app code counts: tests, test setup, e2e, generated API code and config files are left out.
     coverage: {
