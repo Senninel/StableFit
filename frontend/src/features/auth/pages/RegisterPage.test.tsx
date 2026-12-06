@@ -10,6 +10,7 @@ async function fillValid() {
   await userEvent.type(screen.getByLabelText('Nume de utilizator'), 'ana.pop')
   await userEvent.type(screen.getByLabelText('Email'), 'ana@exemplu.ro')
   await userEvent.type(screen.getByLabelText('Parola'), 'parola123')
+  await userEvent.type(screen.getByLabelText('Confirma parola'), 'parola123')
 }
 
 describe('RegisterPage', () => {
@@ -56,5 +57,71 @@ describe('RegisterPage', () => {
 
     expect(await screen.findByText(/fara spatii/)).toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('sends only username, email and password (no confirmation) to the API', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(400, { status: 400, errors: {} }))
+    vi.stubGlobal('fetch', fetchMock)
+    renderRoute('/register', <RegisterPage />)
+    await fillValid()
+    await userEvent.click(screen.getByRole('button', { name: 'Creeaza contul' }))
+
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled())
+    const init = fetchMock.mock.calls[0]?.[1] as RequestInit
+    expect(JSON.parse(init.body as string)).toEqual({
+      username: 'ana.pop',
+      email: 'ana@exemplu.ro',
+      password: 'parola123',
+    })
+  })
+
+  it('shows the mismatch on blur and blocks submit', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    renderRoute('/register', <RegisterPage />)
+    await userEvent.type(screen.getByLabelText('Parola'), 'parola123')
+    const confirm = screen.getByLabelText('Confirma parola')
+    await userEvent.type(confirm, 'parola12')
+    expect(screen.queryByText('Parolele nu coincid')).not.toBeInTheDocument()
+    await userEvent.tab()
+
+    expect(await screen.findByText('Parolele nu coincid')).toBeInTheDocument()
+    expect(confirm).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText('Parola')).toHaveAttribute('aria-invalid', 'false')
+    await userEvent.click(screen.getByRole('button', { name: 'Creeaza contul' }))
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('re-checks the confirmation when the password changes afterwards', async () => {
+    vi.stubGlobal('fetch', vi.fn())
+    renderRoute('/register', <RegisterPage />)
+    const password = screen.getByLabelText('Parola')
+    const confirm = screen.getByLabelText('Confirma parola')
+    await userEvent.type(password, 'parola123')
+    await userEvent.type(confirm, 'parola123')
+    await userEvent.tab()
+    expect(confirm).toHaveAttribute('aria-invalid', 'false')
+
+    // Password changes: the (unchanged) confirmation no longer matches.
+    await userEvent.type(password, '4')
+    expect(await screen.findByText('Parolele nu coincid')).toBeInTheDocument()
+    expect(confirm).toHaveAttribute('aria-invalid', 'true')
+
+    // Back to matching: the error clears without touching the confirm field.
+    await userEvent.type(password, '{Backspace}')
+    await vi.waitFor(() =>
+      expect(screen.queryByText('Parolele nu coincid')).not.toBeInTheDocument(),
+    )
+    expect(confirm).toHaveAttribute('aria-invalid', 'false')
+  })
+
+  it('allows pasting into the confirmation', async () => {
+    vi.stubGlobal('fetch', vi.fn())
+    renderRoute('/register', <RegisterPage />)
+    const confirm = screen.getByLabelText('Confirma parola')
+    await userEvent.click(confirm)
+    await userEvent.paste('parola123')
+    expect(confirm).toHaveValue('parola123')
+    expect(confirm).toHaveAttribute('autocomplete', 'new-password')
   })
 })

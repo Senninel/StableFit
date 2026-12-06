@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { loginSchema, registerSchema } from './schema'
+import { loginSchema, PASSWORDS_DIFFER, registerSchema } from './schema'
 
 const firstError = (
   result: { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } },
@@ -37,7 +37,12 @@ describe('loginSchema', () => {
 })
 
 describe('registerSchema', () => {
-  const valid = { username: 'ana.pop', email: 'ana@exemplu.ro', password: 'parola123' }
+  const valid = {
+    username: 'ana.pop',
+    email: 'ana@exemplu.ro',
+    password: 'parola123',
+    confirmPassword: 'parola123',
+  }
 
   it('accepts valid input', () => {
     expect(registerSchema.safeParse(valid).success).toBe(true)
@@ -66,12 +71,41 @@ describe('registerSchema', () => {
     ['parolalunga', 'Adauga cel putin o cifra, de exemplu 7'],
     ['PAROLA123', 'Adauga cel putin o litera mica'],
   ])('rejects password %j', (password, message) => {
-    expect(firstError(registerSchema.safeParse({ ...valid, password }), 'password')).toBe(message)
+    expect(
+      firstError(
+        registerSchema.safeParse({ ...valid, password, confirmPassword: password }),
+        'password',
+      ),
+    ).toBe(message)
   })
 
   it('rejects emails over 320 characters', () => {
     const email = `${'a'.repeat(64)}@${`${'b'.repeat(60)}.`.repeat(5)}ro`
     expect(email.length).toBeGreaterThan(320)
     expect(firstError(registerSchema.safeParse({ ...valid, email }), 'email')).toBeDefined()
+  })
+
+  it('accepts a matching confirmation', () => {
+    expect(firstError(registerSchema.safeParse(valid), 'confirmPassword')).toBeUndefined()
+  })
+
+  it('rejects a confirmation that differs, on the confirm field', () => {
+    const result = registerSchema.safeParse({ ...valid, confirmPassword: 'parola124' })
+    expect(firstError(result, 'confirmPassword')).toBe(PASSWORDS_DIFFER)
+    expect(firstError(result, 'password')).toBeUndefined()
+  })
+
+  it('still reports the mismatch when the password itself is invalid', () => {
+    const result = registerSchema.safeParse({
+      ...valid,
+      password: 'scurt',
+      confirmPassword: 'alta',
+    })
+    expect(firstError(result, 'confirmPassword')).toBe(PASSWORDS_DIFFER)
+  })
+
+  it('asks for the confirmation when it is empty', () => {
+    const result = registerSchema.safeParse({ ...valid, confirmPassword: '' })
+    expect(firstError(result, 'confirmPassword')).toBe('Scrie parola inca o data')
   })
 })

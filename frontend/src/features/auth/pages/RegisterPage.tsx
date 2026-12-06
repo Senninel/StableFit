@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
@@ -27,15 +27,29 @@ export default function RegisterPage() {
     resolver: withServerErrors(zodResolver(registerSchema), serverErrors),
     mode: 'onTouched',
     shouldFocusError: true,
-    defaultValues: { username: '', email: '', password: '' },
+    defaultValues: { username: '', email: '', password: '', confirmPassword: '' },
   })
   const { errors } = form.formState
+
+  // Once the confirmation was left, changing the password re-checks that the two still match.
+  useEffect(
+    () =>
+      form.subscribe({
+        name: 'password',
+        formState: { values: true },
+        callback: () => {
+          if (form.getFieldState('confirmPassword').isTouched) void form.trigger('confirmPassword')
+        },
+      }),
+    [form],
+  )
 
   const onSubmit = form.handleSubmit(async (values) => {
     if (register.isPending) return
     setFormError(null)
     try {
-      await register.mutateAsync({ data: values })
+      const { username, email, password } = values
+      await register.mutateAsync({ data: { username, email, password } })
       toast.success('Cont creat. Bine ai venit!')
       void navigate('/', { replace: true })
     } catch (error) {
@@ -121,6 +135,20 @@ export default function RegisterPage() {
                 Minim 8 caractere, cu cel putin o cifra si o litera mica.
               </FieldDescription>
             )}
+          </Field>
+
+          <Field data-invalid={!!errors.confirmPassword}>
+            <FieldLabel htmlFor="register-confirm-password">Confirma parola</FieldLabel>
+            <PasswordInput
+              id="register-confirm-password"
+              autoComplete="new-password"
+              aria-invalid={!!errors.confirmPassword}
+              aria-describedby={
+                errors.confirmPassword ? 'register-confirm-password-error' : undefined
+              }
+              {...form.register('confirmPassword')}
+            />
+            <FieldError id="register-confirm-password-error" errors={[errors.confirmPassword]} />
           </Field>
 
           <SubmitButton busy={register.isPending} busyLabel="Se creeaza contul...">
