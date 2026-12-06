@@ -63,7 +63,7 @@ function mockGeolocation(...answers: Array<'ok' | 1 | 2 | 3>) {
 
 interface Server {
   profile: UserProfileDto
-  nearby: (radius: number) => Response
+  nearby: (radius: number) => Response | Promise<Response>
   putGym?: () => Promise<Response> | Response
   requests: Array<{ method: string; url: string; body?: unknown }>
 }
@@ -312,9 +312,54 @@ describe('GymsPage: results', () => {
     expect(await screen.findByText('3 sali gasite in 2 km')).toBeInTheDocument()
   })
 
+  it('shows a calm note that a busy map service can take up to a minute', async () => {
+    mockGeolocation('ok')
+    mockApi(newServer({ nearby: () => new Promise<Response>(() => undefined) }))
+    renderPage()
+    await userEvent.click(await screen.findByRole('button', { name: 'Foloseste locatia mea' }))
+
+    // A polite status message, not an alert.
+    expect(await screen.findByText(/poate dura pana la un minut/)).toHaveAttribute('role', 'status')
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('a 503 shows the error at once, without an automatic retry', async () => {
+    mockGeolocation('ok')
+    const server = newServer({
+      nearby: () => jsonResponse(503, { status: 503, title: 'SERVICE_UNAVAILABLE' }),
+    })
+    mockApi(server)
+    renderPage()
+    await userEvent.click(await screen.findByRole('button', { name: 'Foloseste locatia mea' }))
+
+    expect(await screen.findByText('Nu am putut cauta salile')).toBeInTheDocument()
+    expect(screen.getByText(/aglomerat acum/)).toBeInTheDocument()
+    expect(nearbyCalls(server)).toHaveLength(1)
+  })
+
+  it('retries once by itself when the server could not be reached', async () => {
+    mockGeolocation('ok')
+    let calls = 0
+    const server = newServer({
+      nearby: () => {
+        calls += 1
+        if (calls === 1) throw new TypeError('Failed to fetch')
+        return jsonResponse(200, gyms)
+      },
+    })
+    mockApi(server)
+    renderPage()
+    await userEvent.click(await screen.findByRole('button', { name: 'Foloseste locatia mea' }))
+
+    expect(
+      await screen.findByText('3 sali gasite in 2 km', {}, { timeout: 3000 }),
+    ).toBeInTheDocument()
+    expect(calls).toBe(2)
+  })
+
   it('error messages say what failed', () => {
     expect(nearbyErrorMessage(new ApiError(0, null))).toMatch(/internetul/)
-    expect(nearbyErrorMessage(new ApiError(500, null))).toMatch(/OpenStreetMap/)
+    expect(nearbyErrorMessage(new ApiError(503, null))).toMatch(/OpenStreetMap/)
     expect(nearbyErrorMessage(new ApiError(400, null))).toMatch(/Reincearca/)
   })
 })

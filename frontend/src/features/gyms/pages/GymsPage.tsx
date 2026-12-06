@@ -202,7 +202,12 @@ function Results({
   if (nearby.isPending) {
     return (
       <div aria-busy="true" aria-label="Se cauta salile" className="flex flex-col gap-3">
-        <Skeleton className="h-5 w-32" />
+        {/* A calm note, not an alert: a busy OpenStreetMap server can take up to a minute. */}
+        <p role="status" className="flex items-start gap-2 text-base text-muted-foreground">
+          <Spinner aria-hidden="true" className="mt-1 shrink-0" />
+          Cautam salile din jur. Cand serviciul de harti este aglomerat, poate dura pana la un
+          minut.
+        </p>
         {[0, 1, 2].map((i) => (
           <div key={i} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
             <Skeleton className="h-6 w-1/2" />
