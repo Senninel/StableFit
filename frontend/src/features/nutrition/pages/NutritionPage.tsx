@@ -20,8 +20,9 @@ import { diaryErrorMessage } from '../lib/errors'
 import { entriesOf, MEALS, suggestedMeal, sumTotals } from '../lib/summary'
 
 /**
- * The day shown, kept in the URL (/nutrition?date=2026-12-05) so reload and the back button
- * keep it. No (or an invalid) date means today, in the phone's local time zone.
+ * The day shown, kept in the URL (/nutrition?date=2026-12-05) so a reload or a shared link
+ * opens the same day. Changing day replaces the history entry, so Back leaves the page instead
+ * of walking through every day visited. No (or an invalid) date means today, in local time.
  */
 function useSelectedDate() {
   const [params, setParams] = useSearchParams()

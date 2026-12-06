@@ -149,11 +149,10 @@ export function FoodDetails({ food, meal, date, onBack, onAdded }: Readonly<Food
         )}
       </Field>
 
-      <AddButton
-        label={label}
-        saving={isSubmitting}
-        calculating={grams !== null && isStale && !nutrition.isError}
-      />
+      {/* Without values there is nothing to add: the error above says why and how to go on. */}
+      {nutrition.isError && !nutrition.isFetching ? null : (
+        <AddButton label={label} saving={isSubmitting} calculating={grams !== null && isStale} />
+      )}
     </form>
   )
 }

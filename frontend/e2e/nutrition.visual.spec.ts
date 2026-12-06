@@ -41,17 +41,25 @@ function eggFor(grams: number) {
 }
 
 /**
- * Registered before every test: any search/food call a test did not mock fails the test, so
- * a forgotten mock can never spend the real quota. Routes added later take precedence.
+ * Registered before every test: any search/food call a test did not mock is aborted (so a
+ * forgotten mock can never spend the real quota) and recorded, and afterEach fails the test.
+ * Routes added later take precedence, so the tests' own mocks answer first.
  */
+let unmocked: string[] = []
+
 test.beforeEach(async ({ page }) => {
+  unmocked = []
   for (const pattern of [SEARCH, FOOD]) {
     await page.route(pattern, async (route) => {
+      unmocked.push(route.request().url())
       await route.abort()
-      throw new Error(`Unmocked Spoonacular call: ${route.request().url()}`)
     })
   }
   await page.route('https://spoonacular.com/**', (route) => route.abort())
+})
+
+test.afterEach(() => {
+  expect(unmocked, 'unmocked Spoonacular calls').toEqual([])
 })
 
 /** Mocks search and food values; returns the distinct URLs asked for (StrictMode doubles hits). */
