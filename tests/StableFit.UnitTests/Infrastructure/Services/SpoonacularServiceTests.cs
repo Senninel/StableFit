@@ -36,6 +36,16 @@ public class SpoonacularServiceTests
         }
     }
 
+    /// <summary>Never answers; only a cancellation (HttpClient timeout or caller) ends the request.</summary>
+    private sealed class HangingHandler : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+            throw new InvalidOperationException("unreachable");
+        }
+    }
+
     private static (SpoonacularService Service, FakeHandler Handler) Create(Func<HttpRequestMessage, HttpResponseMessage> answer)
     {
         var handler = new FakeHandler(answer);
@@ -123,6 +133,46 @@ public class SpoonacularServiceTests
         var food = await service.GetFoodNutritionAsync(1, 100);
 
         food.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task GetFoodNutritionAsync_ServerError_ThrowsServiceUnavailableException()
+    {
+        var (service, _) = Create(_ => Status(HttpStatusCode.InternalServerError));
+
+        var act = () => service.GetFoodNutritionAsync(9003, 100);
+
+        await act.Should().ThrowAsync<ServiceUnavailableException>();
+    }
+
+    [Fact]
+    public async Task GetFoodNutritionAsync_HttpClientTimeout_ThrowsServiceUnavailableException()
+    {
+        // A server that never answers: only HttpClient's own timeout ends the request.
+        var client = new HttpClient(new HangingHandler())
+        {
+            BaseAddress = new Uri("https://spoonacular.test"),
+            Timeout = TimeSpan.FromMilliseconds(50)
+        };
+        var service = new SpoonacularService(client);
+
+        var act = () => service.GetFoodNutritionAsync(9003, 100);
+
+        await act.Should().ThrowAsync<ServiceUnavailableException>()
+            .WithMessage("*did not answer in time*");
+    }
+
+    [Fact]
+    public async Task GetFoodNutritionAsync_CallerCancels_LetsCancellationThrough()
+    {
+        var client = new HttpClient(new HangingHandler()) { BaseAddress = new Uri("https://spoonacular.test") };
+        var service = new SpoonacularService(client);
+        using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(50));
+
+        var act = () => service.GetFoodNutritionAsync(9003, 100, cts.Token);
+
+        // The browser gave up: that is not an outage, so no 503.
+        await act.Should().ThrowAsync<OperationCanceledException>();
     }
 
     [Fact]

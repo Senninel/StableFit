@@ -1,5 +1,5 @@
 import { XIcon } from 'lucide-react'
-import { useState } from 'react'
+import { type Ref, useRef, useState } from 'react'
 
 import type { FoodSearchResultDto, MealType } from '@/api/generated/model'
 import { DESKTOP_QUERY, useMediaQuery } from '@/shared/hooks/useMediaQuery'
@@ -20,13 +20,17 @@ import {
   DrawerTitle,
 } from '@/shared/ui/drawer'
 
-import { mealLabel } from '../lib/summary'
+import { ChoiceChips } from '@/shared/components/ChoiceChips'
+import { Field, FieldError, FieldTitle } from '@/shared/ui/field'
+
+import { MEALS } from '../lib/summary'
 import { FoodDetails } from './FoodDetails'
 import { FoodSearch } from './FoodSearch'
 
 interface AddFoodSheetProps {
-  /** The meal to add to; null = closed. */
-  meal: MealType | null
+  open: boolean
+  /** The meal preselected when the sheet opens; null = the user must choose one. */
+  initialMeal: MealType | null
   /** The diary day, local yyyy-MM-dd. */
   date: string
   /** The day as shown to the user, e.g. "duminica, 6 decembrie". */
@@ -36,26 +40,26 @@ interface AddFoodSheetProps {
 
 /**
  * "Add food" as a bottom sheet on phones and a dialog from the md breakpoint. Both hold the
- * same two steps (search, then amount); the content mounts fresh each time the sheet opens.
+ * same content (meal chips, then search, then amount); it mounts fresh each time the sheet opens.
  */
-export function AddFoodSheet({ meal, date, dateText, onClose }: Readonly<AddFoodSheetProps>) {
+export function AddFoodSheet({
+  open,
+  initialMeal,
+  date,
+  dateText,
+  onClose,
+}: Readonly<AddFoodSheetProps>) {
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
-  // Keeps the title while the sheet plays its closing animation (meal is already null then).
-  const [shownMeal, setShownMeal] = useState(meal)
-  if (meal !== null && meal !== shownMeal) setShownMeal(meal)
-
-  const open = meal !== null
-  const title = shownMeal === null ? '' : `Adauga la ${mealLabel(shownMeal)}`
+  const title = 'Adauga aliment'
   const onOpenChange = (next: boolean) => {
     if (!next) onClose()
   }
-  const body =
-    meal === null ? null : <AddFoodSteps key={meal} meal={meal} date={date} onDone={onClose} />
+  const body = open ? <AddFoodSteps initialMeal={initialMeal} date={date} onDone={onClose} /> : null
 
   if (isDesktop) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-lg">
+        <DialogContent className="max-h-[85dvh] scroll-pt-28 scroll-pb-24 overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="text-2xl font-semibold">{title}</DialogTitle>
             <DialogDescription className="text-base">{dateText}</DialogDescription>
@@ -80,7 +84,8 @@ export function AddFoodSheet({ meal, date, dateText, onClose }: Readonly<AddFood
             <XIcon aria-hidden="true" className="size-5" />
           </DrawerClose>
         </DrawerHeader>
-        <div className="min-h-0 flex-1 overflow-y-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        {/* scroll-padding: a focused field scrolls to between the sticky meal chips and Add. */}
+        <div className="min-h-0 flex-1 scroll-pt-28 scroll-pb-24 overflow-y-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           {body}
         </div>
       </DrawerContent>
@@ -89,23 +94,89 @@ export function AddFoodSheet({ meal, date, dateText, onClose }: Readonly<AddFood
 }
 
 function AddFoodSteps({
-  meal,
+  initialMeal,
   date,
   onDone,
-}: Readonly<{ meal: MealType; date: string; onDone: () => void }>) {
+}: Readonly<{ initialMeal: MealType | null; date: string; onDone: () => void }>) {
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<FoodSearchResultDto | null>(null)
+  const [meal, setMeal] = useState(initialMeal)
+  const [mealMissing, setMealMissing] = useState(false)
+  const firstChip = useRef<HTMLButtonElement>(null)
 
-  if (picked) {
-    return (
-      <FoodDetails
-        food={picked}
+  return (
+    <div className="flex flex-col gap-5">
+      <MealPicker
         meal={meal}
-        date={date}
-        onBack={() => setPicked(null)}
-        onAdded={onDone}
+        missing={mealMissing}
+        firstChipRef={firstChip}
+        onChange={(next) => {
+          setMeal(next)
+          setMealMissing(false)
+        }}
       />
-    )
-  }
-  return <FoodSearch query={query} onQueryChange={setQuery} onPick={setPicked} />
+      {picked ? (
+        <FoodDetails
+          food={picked}
+          meal={meal}
+          date={date}
+          onBack={() => setPicked(null)}
+          onAdded={onDone}
+          onMealMissing={() => {
+            setMealMissing(true)
+            firstChip.current?.focus()
+          }}
+        />
+      ) : (
+        <FoodSearch query={query} onQueryChange={setQuery} onPick={setPicked} />
+      )}
+    </div>
+  )
+}
+
+const MEAL_OPTIONS = MEALS.map((m) => ({ value: m.type, label: m.label }))
+
+/**
+ * Which meal the food goes to: always visible and changeable. Sticky at the top of the
+ * scrolling sheet, so it stays in view while the amount is typed with the keyboard open.
+ */
+function MealPicker({
+  meal,
+  missing,
+  firstChipRef,
+  onChange,
+}: Readonly<{
+  meal: MealType | null
+  missing: boolean
+  firstChipRef: Ref<HTMLButtonElement>
+  onChange: (meal: MealType) => void
+}>) {
+  return (
+    <Field
+      data-invalid={missing}
+      // w-auto! undoes Field's w-full, so the negative margins widen the sticky band to the sheet's
+      // edges. Slightly narrower chips and gaps keep the four meals (and the selected one's check
+      // mark) on one row at 390 px.
+      className="sticky -top-4 z-10 -mx-4 -mt-4 w-auto! gap-2 bg-popover px-4 pt-4 pb-2 [&_[role=group]]:gap-1.5 [&_button]:px-3"
+    >
+      <FieldTitle id="meal-picker-label">Masa</FieldTitle>
+      <ChoiceChips
+        options={MEAL_OPTIONS}
+        value={meal === null ? [] : [meal]}
+        onChange={([next]) => {
+          if (next !== undefined) onChange(next)
+        }}
+        invalid={missing}
+        aria-labelledby="meal-picker-label"
+        aria-describedby={missing ? 'meal-picker-error' : undefined}
+        firstChipRef={firstChipRef}
+      />
+      {missing ? (
+        <FieldError
+          id="meal-picker-error"
+          errors={[{ message: 'Alege masa la care adaugi alimentul.' }]}
+        />
+      ) : null}
+    </Field>
+  )
 }

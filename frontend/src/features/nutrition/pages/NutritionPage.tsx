@@ -22,13 +22,14 @@ import { entriesOf, MEALS, suggestedMeal, sumTotals } from '../lib/summary'
 /**
  * The day shown, kept in the URL (/nutrition?date=2026-12-05) so a reload or a shared link
  * opens the same day. Changing day replaces the history entry, so Back leaves the page instead
- * of walking through every day visited. No (or an invalid) date means today, in local time.
+ * of walking through every day visited. No, an invalid or a future date means today, in local
+ * time (the diary only records what was eaten). yyyy-MM-dd strings compare like dates.
  */
 function useSelectedDate() {
   const [params, setParams] = useSearchParams()
   const today = todayIsoDate()
   const fromUrl = params.get('date')
-  const date = fromUrl && parseIsoDate(fromUrl) ? fromUrl : today
+  const date = fromUrl && parseIsoDate(fromUrl) && fromUrl <= today ? fromUrl : today
   const setDate = (next: string) =>
     setParams(next === today ? {} : { date: next }, { replace: true })
   return { date, today, setDate }
@@ -36,25 +37,38 @@ function useSelectedDate() {
 
 export default function NutritionPage() {
   const { date, today, setDate } = useSelectedDate()
-  const [addingTo, setAddingTo] = useState<MealType | null>(null)
+  // null = sheet closed; otherwise the meal preselected in it (null = the user must choose).
+  const [adding, setAdding] = useState<{ meal: MealType | null } | null>(null)
   const label = dayLabel(date, today)
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <PageHeader title="Nutritie" description="Ce ai mancat azi, pe mese." />
       <DayNavigator date={date} today={today} onChange={setDate} />
-      <Diary date={date} onAdd={setAddingTo} />
+      <Diary
+        date={date}
+        onAdd={(meal) => setAdding({ meal })}
+        // On today the hour says which meal it probably is; on another day it says nothing.
+        onAddFirst={() =>
+          setAdding({ meal: date === today ? suggestedMeal(new Date().getHours()) : null })
+        }
+      />
       <AddFoodSheet
-        meal={addingTo}
+        open={adding !== null}
+        initialMeal={adding?.meal ?? null}
         date={date}
         dateText={label.date}
-        onClose={() => setAddingTo(null)}
+        onClose={() => setAdding(null)}
       />
     </div>
   )
 }
 
-function Diary({ date, onAdd }: Readonly<{ date: string; onAdd: (meal: MealType) => void }>) {
+function Diary({
+  date,
+  onAdd,
+  onAddFirst,
+}: Readonly<{ date: string; onAdd: (meal: MealType) => void; onAddFirst: () => void }>) {
   const diary = useDiary(date)
   const profile = useMyProfile()
   const deleteEntry = useDeleteEntry()
@@ -80,7 +94,7 @@ function Diary({ date, onAdd }: Readonly<{ date: string; onAdd: (meal: MealType)
           title="Nimic notat in aceasta zi"
           description="Adauga ce ai mancat ca sa vezi caloriile si macronutrientii."
           action={
-            <Button type="button" onClick={() => onAdd(suggestedMeal(new Date().getHours()))}>
+            <Button type="button" onClick={onAddFirst}>
               Adauga primul aliment
             </Button>
           }

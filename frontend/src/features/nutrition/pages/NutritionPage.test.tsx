@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { toast } from 'sonner'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -155,7 +155,17 @@ afterEach(() => {
 async function openSheetFor(meal: string) {
   const card = await screen.findByRole('region', { name: meal })
   await userEvent.click(within(card).getByRole('button', { name: `Adauga aliment la ${meal}` }))
-  return screen.findByRole('dialog', { name: `Adauga la ${meal}` })
+  return screen.findByRole('dialog', { name: 'Adauga aliment' })
+}
+
+/** The meal chips of the sheet, and which one is selected. */
+function mealChips(sheet: HTMLElement) {
+  const group = within(sheet).getByRole('group', { name: 'Masa' })
+  const pressed = within(group)
+    .getAllByRole('button')
+    .filter((chip) => chip.getAttribute('aria-pressed') === 'true')
+    .map((chip) => chip.textContent)
+  return { group, pressed }
 }
 
 describe('NutritionPage: day and summary', () => {
@@ -209,13 +219,56 @@ describe('NutritionPage: day and summary', () => {
     expect(router.state.location.search).toBe('?date=2026-12-05')
     expect(await screen.findByText('Nimic notat in aceasta zi')).toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Azi' }))
-    expect(router.state.location.search).toBe('')
-    expect(await screen.findByText('Rolled oats')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Azi' })).not.toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Ziua urmatoare' }))
-    expect(day).toHaveTextContent('Maine')
-    expect(router.state.location.search).toBe('?date=2026-12-07')
+    expect(day).toHaveTextContent('Azi')
+    expect(router.state.location.search).toBe('')
+    expect(await screen.findByText('Rolled oats')).toBeInTheDocument()
+  })
+
+  it('stops the next-day arrow at today', async () => {
+    mockApi(newServer())
+    const { router } = renderPage()
+    await screen.findByText('Rolled oats')
+
+    const next = screen.getByRole('button', { name: 'Ziua urmatoare' })
+    expect(next).toHaveAttribute('aria-disabled', 'true')
+    await userEvent.click(next)
+    expect(router.state.location.search).toBe('')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Ziua anterioara' }))
+    expect(next).not.toHaveAttribute('aria-disabled', 'true')
+  })
+
+  it('jumps to a day picked in the date picker, never past today', async () => {
+    const server = newServer()
+    mockApi(server)
+    const { router } = renderPage()
+    await screen.findByText('Rolled oats')
+
+    const picker = screen.getByLabelText(/^Alege data din calendar/)
+    expect(picker).toHaveAttribute('type', 'date')
+    expect(picker).toHaveAttribute('max', '2026-12-06')
+    expect(picker).toHaveValue('2026-12-06')
+    expect(picker).toHaveAccessibleName(
+      'Alege data din calendar. Ziua aleasa: duminica, 6 decembrie',
+    )
+
+    // A click opens the native picker where the browser supports showPicker (jsdom does not).
+    await userEvent.click(picker)
+
+    fireEvent.change(picker, { target: { value: '2026-11-20' } })
+    expect(router.state.location.search).toBe('?date=2026-11-20')
+    expect(screen.getByRole('navigation', { name: 'Alege ziua' })).toHaveTextContent(
+      'vineri, 20 noiembrie',
+    )
+    await waitFor(() => expect(calls(server, 'date=2026-11-20')).not.toHaveLength(0))
+
+    // Where a picker ignores max, a future day (or a cleared field) changes nothing.
+    fireEvent.change(picker, { target: { value: '2026-12-24' } })
+    fireEvent.change(picker, { target: { value: '' } })
+    expect(router.state.location.search).toBe('?date=2026-11-20')
   })
 
   it('opens the day from the URL and ignores an invalid one', async () => {
@@ -227,6 +280,15 @@ describe('NutritionPage: day and summary', () => {
     )
     await screen.findByText('Nimic notat in aceasta zi')
     expect(calls(server, 'date=2026-11-02')).not.toHaveLength(0)
+  })
+
+  it('falls back to today for a future date in the URL', async () => {
+    const server = newServer()
+    mockApi(server)
+    renderPage('/nutrition?date=2026-12-07')
+    expect(screen.getByRole('navigation', { name: 'Alege ziua' })).toHaveTextContent('Azi')
+    expect(await screen.findByText('Rolled oats')).toBeInTheDocument()
+    expect(calls(server, 'date=2026-12-07')).toHaveLength(0)
   })
 
   it('falls back to today for an invalid date in the URL', async () => {
@@ -353,6 +415,7 @@ describe('NutritionPage: add food', () => {
 
     const sheet = await openSheetFor('Pranz')
     expect(within(sheet).getByText('duminica, 6 decembrie')).toBeInTheDocument()
+    expect(mealChips(sheet).pressed).toEqual(['Pranz'])
     const search = within(sheet).getByLabelText('Cauta aliment')
     await userEvent.type(search, 'e')
     expect(within(sheet).getByText(/Scrie cel putin 2 litere/)).toBeInTheDocument()
@@ -369,10 +432,11 @@ describe('NutritionPage: add food', () => {
     const grams = within(sheet).getByLabelText('Cantitate (g)')
     await userEvent.clear(grams)
     await userEvent.type(grams, '200')
-    // The button waits for the values of the new amount.
-    expect(
-      within(sheet).getByRole('button', { name: 'Se calculeaza valorile...' }),
-    ).toBeInTheDocument()
+    // The button waits, disabled and busy, for the values of the new amount.
+    const waiting = within(sheet).getByRole('button', { name: 'Se calculeaza valorile...' })
+    expect(waiting).toBeDisabled()
+    expect(waiting).toHaveAttribute('aria-busy', 'true')
+    await userEvent.type(grams, '{Enter}')
     await waitFor(() => expect(values).toHaveTextContent('286 kcal'))
     expect(calls(server, '/api/nutrition/food/1123').map((r) => r.url)).toEqual([
       '/api/nutrition/food/1123?grams=100',
@@ -559,16 +623,70 @@ describe('NutritionPage: add food', () => {
     ).toBeInTheDocument()
   })
 
-  it('opens the suggested meal from the empty day and closes with Inchide', async () => {
+  it('preselects the meal of the hour from an empty today, and closes with Inchide', async () => {
     setNow(new Date(2026, 11, 6, 19, 0))
     mockApi(newServer({ diary: new Map() }))
     renderPage()
 
     await userEvent.click(await screen.findByRole('button', { name: 'Adauga primul aliment' }))
-    const sheet = await screen.findByRole('dialog', { name: 'Adauga la Cina' })
+    const sheet = await screen.findByRole('dialog', { name: 'Adauga aliment' })
+    expect(mealChips(sheet).pressed).toEqual(['Cina'])
     await userEvent.click(within(sheet).getByRole('button', { name: 'Inchide' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
+
+  it('on another day preselects no meal and asks for one before adding', async () => {
+    const server = newServer({ diary: new Map() })
+    mockApi(server)
+    renderPage('/nutrition?date=2026-12-01')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Adauga primul aliment' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Adauga aliment' })
+    expect(mealChips(sheet).pressed).toEqual([])
+
+    await userEvent.type(within(sheet).getByLabelText('Cauta aliment'), 'egg')
+    await userEvent.click(await within(sheet).findByRole('button', { name: 'Egg' }))
+    await within(sheet).findByText('143 kcal')
+    const add = await within(sheet).findByRole('button', { name: 'Adauga aliment' })
+    await waitFor(() => expect(add).toBeEnabled())
+    await userEvent.click(add)
+
+    expect(
+      await within(sheet).findByText('Alege masa la care adaugi alimentul.'),
+    ).toBeInTheDocument()
+    const { group } = mealChips(sheet)
+    expect(group).toHaveAttribute('aria-invalid', 'true')
+    expect(within(group).getByRole('button', { name: 'Mic dejun' })).toHaveFocus()
+    expect(calls(server, '/api/nutrition/diary', 'POST')).toHaveLength(0)
+
+    await userEvent.click(within(group).getByRole('button', { name: 'Gustari' }))
+    expect(
+      within(sheet).queryByText('Alege masa la care adaugi alimentul.'),
+    ).not.toBeInTheDocument()
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Adauga la Gustari' }))
+    await screen.findByText('Adaugat la Gustari.')
+    expect(calls(server, '/api/nutrition/diary', 'POST')[0]?.body).toMatchObject({
+      mealType: 3,
+      date: '2026-12-01',
+    })
+  }, 15_000)
+
+  it('sends the meal changed in the sheet, not the card it was opened from', async () => {
+    const server = newServer()
+    mockApi(server)
+    renderPage()
+
+    const sheet = await openSheetFor('Mic dejun')
+    await userEvent.click(within(mealChips(sheet).group).getByRole('button', { name: 'Cina' }))
+    expect(mealChips(sheet).pressed).toEqual(['Cina'])
+    await userEvent.type(within(sheet).getByLabelText('Cauta aliment'), 'egg')
+    await userEvent.click(await within(sheet).findByRole('button', { name: 'Egg' }))
+    const add = await within(sheet).findByRole('button', { name: 'Adauga la Cina' })
+    await waitFor(() => expect(add).toBeEnabled())
+    await userEvent.click(add)
+    await screen.findByText('Adaugat la Cina.')
+    expect(calls(server, '/api/nutrition/diary', 'POST')[0]?.body).toMatchObject({ mealType: 2 })
+  }, 15_000)
 
   it('uses a dialog instead of a bottom sheet on wide screens', async () => {
     vi.stubGlobal(

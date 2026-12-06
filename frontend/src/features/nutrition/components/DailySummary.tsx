@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { buttonVariants } from '@/shared/ui/button'
 import { Skeleton } from '@/shared/ui/skeleton'
 
+import { MACROS } from '../lib/macros'
 import {
   calorieProgress,
   formatGrams,
@@ -22,13 +23,6 @@ interface DailySummaryProps {
   totals: Totals
   target: TargetState
 }
-
-// Fixed macro colours from the design system (the same in both themes).
-const MACROS = [
-  { key: 'protein', label: 'Proteine', color: '#60a5fa' },
-  { key: 'carbs', label: 'Carbohidrati', color: '#c084fc' },
-  { key: 'fat', label: 'Grasimi', color: '#f472b6' },
-] as const
 
 /** Calories eaten vs the profile's daily target, what is left, and the macro totals. */
 export function DailySummary({ totals, target }: Readonly<DailySummaryProps>) {

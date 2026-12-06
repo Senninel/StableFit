@@ -16,6 +16,7 @@ import { Spinner } from '@/shared/ui/spinner'
 import { useAddEntry } from '../hooks/useDiary'
 import { useFoodNutrition } from '../hooks/useFood'
 import { foodErrorMessage, isQuotaExceeded } from '../lib/errors'
+import { MACROS } from '../lib/macros'
 import { displayFoodName, formatGrams, formatKcal, mealLabel } from '../lib/summary'
 import {
   type AddFoodValues,
@@ -28,15 +29,24 @@ import { QuotaNotice } from './QuotaNotice'
 
 interface FoodDetailsProps {
   food: FoodSearchResultDto
-  meal: MealType
+  /** The meal chosen in the sheet; null = none chosen yet (Add then asks for one). */
+  meal: MealType | null
   /** The diary day, local yyyy-MM-dd. */
   date: string
   onBack: () => void
   onAdded: () => void
+  onMealMissing: () => void
 }
 
 /** Step 2 of adding food: choose the amount, see its values, add it to the meal. */
-export function FoodDetails({ food, meal, date, onBack, onAdded }: Readonly<FoodDetailsProps>) {
+export function FoodDetails({
+  food,
+  meal,
+  date,
+  onBack,
+  onAdded,
+  onMealMissing,
+}: Readonly<FoodDetailsProps>) {
   const addEntry = useAddEntry()
   const busy = useRef(false)
   const form = useForm<AddFoodValues>({
@@ -50,11 +60,15 @@ export function FoodDetails({ food, meal, date, onBack, onAdded }: Readonly<Food
   const { food: nutrition, isStale } = useFoodNutrition(food.spoonacularId, grams)
   const values = nutrition.data
   const tooManyCalories = !isStale && values !== undefined && values.calories > CALORIES_MAX
-  const label = mealLabel(meal)
+  const label = meal === null ? null : mealLabel(meal)
 
   const onValid = async ({ grams: typed, servingDescription }: AddFoodValues) => {
     // The values shown must be those of the amount typed: never add 100 g values as 250 g.
     if (busy.current || isStale || !values || tooManyCalories) return
+    if (meal === null || label === null) {
+      onMealMissing()
+      return
+    }
     busy.current = true
     try {
       await addEntry({
@@ -157,20 +171,27 @@ export function FoodDetails({ food, meal, date, onBack, onAdded }: Readonly<Food
   )
 }
 
+/**
+ * Disabled while the values of the typed amount load (so Enter and taps visibly do nothing),
+ * busy while saving. Sticky at the bottom of the scrolling sheet, so it stays reachable while
+ * the amount is typed with the keyboard open.
+ */
 function AddButton({
   label,
   saving,
   calculating,
-}: Readonly<{ label: string; saving: boolean; calculating: boolean }>) {
-  let text = `Adauga la ${label}`
+}: Readonly<{ label: string | null; saving: boolean; calculating: boolean }>) {
+  let text = label === null ? 'Adauga aliment' : `Adauga la ${label}`
   if (saving) text = 'Se adauga...'
   else if (calculating) text = 'Se calculeaza valorile...'
   const busy = saving || calculating
   return (
-    <Button type="submit" size="lg" className="w-full" aria-busy={busy}>
-      {busy ? <Spinner aria-hidden="true" /> : null}
-      {text}
-    </Button>
+    <div className="sticky -bottom-4 z-10 -mx-4 -mb-4 bg-popover px-4 pt-2 pb-4">
+      <Button type="submit" size="lg" className="w-full" aria-busy={busy} disabled={calculating}>
+        {busy ? <Spinner aria-hidden="true" /> : null}
+        {text}
+      </Button>
+    </div>
   )
 }
 
@@ -213,6 +234,7 @@ function ValuesTable({
   values,
   isStale,
 }: Readonly<{ values: FoodNutritionDto; isStale: boolean }>) {
+  const amounts = { protein: values.proteinGrams, carbs: values.carbGrams, fat: values.fatGrams }
   return (
     <section
       aria-label="Valori nutritionale"
@@ -225,9 +247,14 @@ function ValuesTable({
         </span>
       </p>
       <dl className="mt-2 grid grid-cols-3 gap-2 text-base tabular-nums">
-        <Macro label="Proteine" value={values.proteinGrams} color="#60a5fa" />
-        <Macro label="Carbohidrati" value={values.carbGrams} color="#c084fc" />
-        <Macro label="Grasimi" value={values.fatGrams} color="#f472b6" />
+        {MACROS.map((macro) => (
+          <Macro
+            key={macro.key}
+            label={macro.label}
+            value={amounts[macro.key]}
+            color={macro.color}
+          />
+        ))}
       </dl>
     </section>
   )

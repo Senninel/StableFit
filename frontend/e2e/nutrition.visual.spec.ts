@@ -111,8 +111,13 @@ test('nutrition: empty day, add food from search, delete with undo', async ({ pa
 
   // 09:15 → the shortcut opens breakfast.
   await page.getByRole('button', { name: 'Adauga primul aliment' }).click()
-  const sheet = page.getByRole('dialog', { name: 'Adauga la Mic dejun' })
+  const sheet = page.getByRole('dialog', { name: 'Adauga aliment' })
   await expect(sheet).toBeVisible()
+  const meals = sheet.getByRole('group', { name: 'Masa' })
+  await expect(meals.getByRole('button', { name: 'Mic dejun' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
   const search = sheet.getByLabel('Cauta aliment')
   await search.fill('e')
   await expect(sheet.getByText('Scrie cel putin 2 litere')).toBeVisible()
@@ -192,14 +197,26 @@ test('nutrition: after midnight the local date is used; day navigation', async (
   await checkLayout(page)
   await shot(page, 'nutrition-6-yesterday')
 
-  await page.getByRole('button', { name: 'Azi' }).click()
+  // No "Azi" button: the title already says Azi/Ieri. › goes back to today and stops there.
+  await expect(page.getByRole('button', { name: 'Azi' })).toHaveCount(0)
+  const next = page.getByRole('button', { name: 'Ziua urmatoare' })
+  await next.click()
   await expect(day).toContainText('duminica, 6 decembrie')
   await expect(page).toHaveURL(/\/nutrition$/)
-  await expect(page.getByRole('button', { name: 'Azi' })).toBeHidden()
+  await expect(next).toHaveAttribute('aria-disabled', 'true')
 
-  await page.getByRole('button', { name: 'Ziua urmatoare' }).click()
-  await expect(day).toContainText('Maine')
-  await expect(day).toContainText('luni, 7 decembrie')
+  // The title opens the native date picker; it cannot go past today.
+  const picker = page.getByLabel(/^Alege data din calendar/)
+  await expect(picker).toHaveAttribute('max', '2026-12-06')
+  await picker.fill('2026-11-20')
+  await expect(page).toHaveURL(/\/nutrition\?date=2026-11-20$/)
+  await expect(day).toContainText('vineri, 20 noiembrie')
+  await expect.poll(() => dates).toContain('2026-11-20')
+
+  // A future day in the URL falls back to today.
+  await page.goto('/nutrition?date=2026-12-24')
+  await expect(day).toContainText('Azi')
+  expect(dates).not.toContain('2026-12-24')
 })
 
 test('nutrition: search states (no results, daily limit, server error)', async ({ page }) => {
@@ -232,7 +249,7 @@ test('nutrition: search states (no results, daily limit, server error)', async (
     .getByRole('region', { name: 'Gustari' })
     .getByRole('button', { name: /Adauga aliment/ })
     .click()
-  const sheet = page.getByRole('dialog', { name: 'Adauga la Gustari' })
+  const sheet = page.getByRole('dialog', { name: 'Adauga aliment' })
   const search = sheet.getByLabel('Cauta aliment')
 
   await search.fill('zzz')
@@ -382,7 +399,7 @@ test('nutrition: four screen sizes with a full day', async ({ page }, testInfo) 
       .getByRole('region', { name: 'Cina' })
       .getByRole('button', { name: /Adauga aliment/ })
       .click()
-    const sheet = page.getByRole('dialog', { name: 'Adauga la Cina' })
+    const sheet = page.getByRole('dialog', { name: 'Adauga aliment' })
     await sheet.getByLabel('Cauta aliment').fill('egg')
     await sheet.getByRole('button', { name: 'Egg', exact: true }).click()
     await expect(sheet.getByRole('region', { name: 'Valori nutritionale' })).toContainText(
@@ -393,4 +410,66 @@ test('nutrition: four screen sizes with a full day', async ({ page }, testInfo) 
     await page.keyboard.press('Escape')
     await expect(sheet).toBeHidden()
   }
+})
+
+test('nutrition: meal chips and Add stay visible with the keyboard open (390 px)', async ({
+  page,
+}, testInfo) => {
+  test.skip(!testInfo.project.name.startsWith('mobile'), 'phone layout only')
+  await createUserWithProfile(page)
+  await mockSpoonacular(page)
+  // Another day: nothing is preselected, so Add must ask for a meal.
+  await page.goto('/nutrition?date=2026-12-01')
+  await page.getByRole('button', { name: 'Adauga primul aliment' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Adauga aliment' })
+  const meals = sheet.getByRole('group', { name: 'Masa' })
+  await expect(meals.getByRole('button', { name: 'Mic dejun' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  )
+  await sheet.getByLabel('Cauta aliment').fill('egg')
+  await sheet.getByRole('button', { name: 'Egg', exact: true }).click()
+
+  // An on-screen keyboard takes about 340 px of an 844 px phone: what is left is the viewport.
+  const grams = sheet.getByLabel('Cantitate (g)')
+  await grams.focus()
+  await page.setViewportSize({ width: 390, height: 500 })
+  await grams.fill('150')
+  const add = sheet.getByRole('button', { name: 'Adauga aliment' })
+  await expect(add).toBeEnabled()
+  await expect(meals).toBeInViewport()
+  await expect(add).toBeInViewport()
+  // Fully visible and not under a sticky bar: the input sits between the chips and Add.
+  await expect(grams).toBeInViewport({ ratio: 1 })
+  const [chipsBox, gramsBox, addBox] = await Promise.all(
+    [meals, grams, add].map((l) => l.boundingBox()),
+  )
+  expect(chipsBox && gramsBox && chipsBox.y + chipsBox.height <= gramsBox.y).toBe(true)
+  expect(gramsBox && addBox && gramsBox.y + gramsBox.height <= addBox.y).toBe(true)
+  // The four meal chips fit on one row.
+  const chipTops = await meals
+    .getByRole('button')
+    .evaluateAll((chips) => new Set(chips.map((c) => c.getBoundingClientRect().top)).size)
+  expect(chipTops).toBe(1)
+  await checkLayout(page)
+  await shot(page, 'nutrition-13-keyboard', { fullPage: false })
+
+  await add.click()
+  await expect(sheet.getByText('Alege masa la care adaugi alimentul.')).toBeVisible()
+  await expect(meals.getByRole('button', { name: 'Mic dejun' })).toBeFocused()
+  await shot(page, 'nutrition-14-no-meal', { fullPage: false })
+
+  await meals.getByRole('button', { name: 'Cina' }).click()
+  // Still one row with the selected chip's check mark.
+  expect(
+    await meals
+      .getByRole('button')
+      .evaluateAll((chips) => new Set(chips.map((c) => c.getBoundingClientRect().top)).size),
+  ).toBe(1)
+  const post = page.waitForRequest(
+    (r) => r.url().endsWith('/api/nutrition/diary') && r.method() === 'POST',
+  )
+  await sheet.getByRole('button', { name: 'Adauga la Cina' }).click()
+  expect((await post).postDataJSON()).toMatchObject({ mealType: 2, date: '2026-12-01' })
+  await expect(page.getByRole('region', { name: 'Cina' })).toContainText('Egg')
 })

@@ -36,7 +36,7 @@ export function parseIsoDate(value: string | null | undefined): Date | null {
 
 /**
  * Moves a yyyy-MM-dd date by whole calendar days. Uses the calendar (day + n), not
- * n × 24 hours: days around a daylight-saving change last 23 or 25 hours.
+ * n x 24 hours: days around a daylight-saving change last 23 or 25 hours.
  */
 export function addDays(isoDate: string, days: number): string {
   const date = parseIsoDate(isoDate)
@@ -44,9 +44,13 @@ export function addDays(isoDate: string, days: number): string {
   return toIsoDate(new Date(date.getFullYear(), date.getMonth(), date.getDate() + days))
 }
 
-/** Removes diacritics (ă â î ș ț): the UI is Romanian without them. */
+/**
+ * Removes diacritics (the breve, circumflex and comma or cedilla marks of Romanian letters):
+ * the UI is Romanian without them. NFD splits each such letter into a base letter plus a
+ * combining mark (U+0300 to U+036F), and the regex drops the marks.
+ */
 export function stripDiacritics(text: string): string {
-  return text.normalize('NFD').replace(/[̀-ͯ]/g, '')
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 }
 
 const WEEKDAY_DAY_MONTH = new Intl.DateTimeFormat('ro-RO', {
